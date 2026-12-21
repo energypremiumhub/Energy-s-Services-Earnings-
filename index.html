@@ -32,14 +32,11 @@ body{
 
 button{font-family:inherit;cursor:pointer}
 
-/* BUTTON EFFECTS */
 button{
  transition:transform .22s ease,box-shadow .22s ease,background .22s ease;
 }
 
-button:active{
- transform:scale(.96);
-}
+button:active{transform:scale(.96)}
 
 .primary,.secondary,.btn-white,.menu-btn{
  box-shadow:0 5px 14px #263e6815;
@@ -85,15 +82,47 @@ button:active{
  place-items:center;
  color:white;
  box-shadow:0 8px 22px #2878ff40;
+ animation:brandIconGlow 3s ease-in-out infinite;
 }
 
-.brand h2{font-size:17px;font-weight:800}
+@keyframes brandIconGlow{
+ 50%{box-shadow:0 8px 28px #8055f660}
+}
+
+.brand h2{
+ font-size:17px;
+ font-weight:800;
+ background:linear-gradient(90deg,#2878ff,#8055f6,#16c8c8,#2878ff);
+ background-size:250% auto;
+ background-clip:text;
+ -webkit-background-clip:text;
+ color:transparent;
+ animation:brandColor 5s linear infinite;
+}
+
 .brand small{
  display:block;
  color:#9aa4b6;
  font-size:9px;
  margin-top:4px;
  letter-spacing:1px;
+ animation:brandSub 3s ease-in-out infinite;
+}
+
+@keyframes brandColor{
+ to{background-position:250% center}
+}
+
+@keyframes brandSub{
+ 0%,100%{opacity:.55}
+ 50%{opacity:1}
+}
+
+.brand-text{animation:brandEnter 1s ease both}
+
+@keyframes brandEnter{
+ from{opacity:0;transform:translateX(-15px)}
+ to{opacity:1;transform:translateX(0)}
 }
 
 .nav-label{
@@ -191,14 +220,59 @@ button:active{
 .online{
  padding:9px 14px;
  border-radius:30px;
- background:#e9faf1;
- color:#1caa6b;
+ background:linear-gradient(135deg,#dcfff0,#c8f8df);
+ color:#078c52;
+ border:1px solid #a8edc9;
  font-size:10px;
  font-weight:800;
- box-shadow:0 5px 14px #1caa6b12;
+ box-shadow:0 5px 18px #18b97825;
+ display:flex;
+ align-items:center;
+ gap:8px;
 }
 
-/* ANIMATED MENU BUTTON */
+.active-dot{
+ width:8px;
+ height:8px;
+ border-radius:50%;
+ background:#13c77a;
+ box-shadow:0 0 0 4px #13c77a22,0 0 12px #13c77a;
+ animation:activePulse 1.7s infinite;
+}
+
+@keyframes activePulse{
+ 50%{box-shadow:0 0 0 7px #13c77a10,0 0 16px #13c77a}
+}
+
+/* NOTIFICATION */
+.notification-btn{
+ width:39px;
+ height:39px;
+ border:1px solid #e7ecf6;
+ border-radius:13px;
+ background:white;
+ color:#477cf1;
+ display:grid;
+ place-items:center;
+ position:relative;
+ box-shadow:0 5px 16px #263e6815;
+}
+
+.notification-btn svg{width:19px;height:19px}
+.notification-btn:hover{background:#edf4ff}
+
+.notification-dot{
+ position:absolute;
+ width:8px;
+ height:8px;
+ border-radius:50%;
+ background:#ff5277;
+ top:7px;
+ right:7px;
+ border:2px solid white;
+}
+
+/* ANIMATED MENU BUTTON - ORIGINAL */
 .menu-btn{
  display:none;
  width:42px;
@@ -258,7 +332,7 @@ button:active{
 
 /* WELCOME HERO */
 .hero{
- padding:29px;
+ padding:22px;
  border-radius:22px;
  color:white;
  background:linear-gradient(115deg,#2878ff,#665df4 65%,#8957f4);
@@ -308,28 +382,91 @@ button:active{
  z-index:2;
 }
 
+.hero-heading{margin-bottom:14px}
+
 .hero h2{
- font-size:23px;
- margin-bottom:14px;
+ font-size:22px;
+ margin-bottom:5px;
  font-weight:800;
+ animation:textEnter .65s ease both;
 }
 
-.hero p{
- font-size:12px;
- line-height:2.1;
+.hero-heading>p{
+ font-size:11px;
+ line-height:2;
  color:#edf2ff;
+ animation:textEnter .8s ease both;
 }
+
+@keyframes textEnter{
+ from{opacity:0;transform:translateY(13px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+/* SWIPE PROMO CARDS */
+.hero-slider{
+ display:flex;
+ gap:11px;
+ overflow-x:auto;
+ scroll-snap-type:x mandatory;
+ scroll-behavior:smooth;
+ -webkit-overflow-scrolling:touch;
+ scrollbar-width:none;
+ padding:3px 2px 12px;
+ cursor:grab;
+}
+
+.hero-slider::-webkit-scrollbar{display:none}
+.hero-slider:active{cursor:grabbing}
 
 .hero-line{
+ flex:0 0 82%;
+ min-width:0;
+ scroll-snap-align:start;
  display:flex;
- align-items:flex-start;
- gap:9px;
- margin:5px 0;
+ align-items:center;
+ gap:12px;
+ padding:16px;
+ border-radius:15px;
+ background:linear-gradient(135deg,#ffffff24,#ffffff12);
+ border:1px solid #ffffff38;
+ box-shadow:0 8px 20px #172e6c20;
+ animation:slideEnter .7s ease both;
 }
 
-.hero-line span{
- color:#ffffff;
- font-weight:800;
+.hero-line:nth-child(2){animation-delay:.12s}
+.hero-line:nth-child(3){animation-delay:.24s}
+.hero-line:nth-child(4){animation-delay:.36s}
+
+.hero-line>span{
+ font-size:24px;
+ flex-shrink:0;
+}
+
+.hero-line p{
+ font-size:11px;
+ line-height:1.9;
+ color:white;
+ font-weight:600;
+}
+
+@keyframes slideEnter{
+ from{opacity:0;transform:translateX(22px)}
+ to{opacity:1;transform:translateX(0)}
+}
+
+.hero-footer{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
+.hero-footer>span{
+ font-size:9px;
+ color:#e5ecff;
+ opacity:.85;
 }
 
 .btn-white{
@@ -337,10 +474,10 @@ button:active{
  color:#3977ed;
  border:0;
  border-radius:12px;
- padding:13px 18px;
- font-size:11px;
+ padding:12px 16px;
+ font-size:10px;
  font-weight:800;
- margin-top:19px;
+ margin-top:10px;
  position:relative;
  z-index:2;
 }
@@ -376,6 +513,7 @@ button:active{
  color:#3979ed;
  display:grid;
  place-items:center;
+ box-shadow:0 6px 17px #2878ff16;
 }
 
 .code-top h3{font-size:13px}
@@ -441,13 +579,19 @@ button:active{
 .stat-card{
  position:relative;
  overflow:hidden;
- transition:.25s ease;
+ border:1px solid #ffffff;
+ box-shadow:0 10px 27px #29467512;
+ user-select:none;
+ -webkit-user-select:none;
+ transition:box-shadow .25s ease;
 }
 
 .stat-card:hover{
- transform:translateY(-4px);
- box-shadow:0 13px 30px #2878ff16;
+ transform:none;
+ box-shadow:0 10px 27px #29467512;
 }
+
+.stat-card:active{transform:none}
 
 .stat-icon{
  width:41px;
@@ -457,9 +601,13 @@ button:active{
  color:#3679f4;
  display:grid;
  place-items:center;
+ box-shadow:0 6px 17px #2878ff16;
 }
 
-.stat-icon svg{width:20px}
+.stat-icon svg{
+ width:20px;
+ filter:drop-shadow(0 3px 4px #2878ff25);
+}
 
 .stat-number{
  font-size:25px;
@@ -506,6 +654,7 @@ button:active{
  color:#5482ee;
  display:grid;
  place-items:center;
+ box-shadow:0 6px 17px #2878ff16;
 }
 
 .empty-icon svg{width:24px;height:24px}
@@ -554,9 +703,15 @@ button:active{
  place-items:center;
  color:#477cf1;
  margin-bottom:16px;
+ box-shadow:0 6px 17px #2878ff16;
 }
 
-.connect-art svg{width:25px;height:25px}
+.connect-art svg{
+ width:25px;
+ height:25px;
+ filter:drop-shadow(0 3px 4px #2878ff25);
+}
+
 .connect-card h3{font-size:14px;margin-bottom:9px}
 .connect-card p{
  font-size:10px;
@@ -652,14 +807,18 @@ button:active{
  .stats{grid-template-columns:repeat(2,1fr);gap:9px}
  .connect-grid{grid-template-columns:1fr}
  .card{padding:15px}
- .hero{padding:23px 18px}
+ .hero{padding:20px 16px}
  .hero h2{font-size:19px}
- .hero p{font-size:11px}
+ .hero-line{flex-basis:88%;padding:14px}
+ .hero-line p{font-size:10px}
+ .hero-footer{align-items:flex-start}
+ .hero-footer .btn-white{width:100%}
  .topbar h1{font-size:17px}
  .online{font-size:9px}
  .stat-number{font-size:21px}
  .code-input-row{flex-direction:column}
  .code-input-row button{width:100%}
+ .notification-btn{width:36px;height:36px}
 }
 </style>
 </head>
@@ -672,7 +831,7 @@ button:active{
 
  <div class="brand">
   <div class="brand-icon"><i data-lucide="zap"></i></div>
-  <div>
+  <div class="brand-text">
    <h2>EARN HUB</h2>
    <small>BY ENERGY · EARN SMARTER</small>
   </div>
@@ -681,11 +840,11 @@ button:active{
  <div class="nav-label">ပင်မမီနူး</div>
 
  <button class="nav active" data-page="dashboard">
-  <i data-lucide="layout-dashboard"></i> Dashboard
+  <i data-lucide="panels-top-left"></i> Dashboard
  </button>
 
  <button class="nav" data-page="connect">
-  <i data-lucide="link-2"></i> Telegram ချိတ်ဆက်ရန်
+  <i data-lucide="orbit"></i> Telegram ချိတ်ဆက်ရန်
  </button>
 
  <button class="nav" data-page="channels">
@@ -693,13 +852,13 @@ button:active{
  </button>
 
  <button class="nav" data-page="groups">
-  <i data-lucide="users"></i> ကျွန်ုပ်၏ Group
+  <i data-lucide="users-round"></i> ကျွန်ုပ်၏ Group
  </button>
 
  <div class="nav-label">စီမံခန့်ခွဲမှု</div>
 
  <button class="nav" data-page="ads">
-  <i data-lucide="megaphone"></i> ကြော်ငြာများ
+  <i data-lucide="audio-waveform"></i> ကြော်ငြာများ
  </button>
 
  <button class="nav" data-page="activity">
@@ -707,7 +866,7 @@ button:active{
  </button>
 
  <button class="nav" data-page="settings">
-  <i data-lucide="settings"></i> ဆက်တင်များ
+  <i data-lucide="sliders-horizontal"></i> ဆက်တင်များ
  </button>
 
  <div class="sidebar-bottom">
@@ -744,7 +903,17 @@ button:active{
  </div>
 
  <div class="top-right">
-  <span class="online">● Active</span>
+  <button class="notification-btn"
+   onclick="toast('Notification အသစ် မရှိသေးပါ။')"
+   aria-label="Notifications">
+   <i data-lucide="bell-ring"></i>
+   <span class="notification-dot"></span>
+  </button>
+
+  <span class="online">
+   <span class="active-dot"></span>
+   Active
+  </span>
  </div>
 
 </header>
@@ -755,36 +924,41 @@ button:active{
  <div class="hero">
   <div class="hero-content">
 
-   <h2>Hi Guys! 👋</h2>
+   <div class="hero-heading">
+    <h2>Hi Guys! 👋</h2>
+    <p>EARN HUB မှ ကြိုဆိုပါတယ်။</p>
+   </div>
 
-   <p>
-    EARN HUB မှ ကြိုဆိုပါတယ်။
-    <br><br>
+   <div class="hero-slider">
 
-    <span class="hero-line">
+    <div class="hero-line">
      <span>📢</span>
-     ကြော်ငြာပို့စ်တွေပဲ တင်မလား?
-    </span>
+     <p>ကြော်ငြာပို့စ်တွေပဲ တင်မလား?</p>
+    </div>
 
-    <span class="hero-line">
+    <div class="hero-line">
      <span>📣</span>
-     သင့်ရဲ့ Channel / Group မှာ ကြော်ငြာပို့စ်တွေ လက်ခံမလား?
-    </span>
+     <p>သင့်ရဲ့ Channel / Group မှာ ကြော်ငြာပို့စ်တွေ လက်ခံမလား?</p>
+    </div>
 
-    <span class="hero-line">
+    <div class="hero-line">
      <span>🚀</span>
-     Boosting Campaign တွေ Join ပြီး ပိုက်ဆံရှာမလား?
-    </span>
+     <p>Boosting Campaign တွေ Join ပြီး ပိုက်ဆံရှာမလား?</p>
+    </div>
 
-    <span class="hero-line">
+    <div class="hero-line">
      <span>💎</span>
-     Telegram Frozen Service တွေလည်း ရှိတယ်နော်!
-    </span>
-   </p>
+     <p>Telegram Frozen Service တွေလည်း ရှိတယ်နော်!</p>
+    </div>
 
-   <button class="btn-white" onclick="go('connect')">
-    ＋ Telegram GP / CH ချိတ်ဆက်ရန်
-   </button>
+   </div>
+
+   <div class="hero-footer">
+    <span>← ဘေးတိုက်ဆွဲကြည့်ပါ →</span>
+    <button class="btn-white" onclick="go('connect')">
+     ＋ Telegram GP / CH ချိတ်ဆက်ရန်
+    </button>
+   </div>
 
   </div>
  </div>
@@ -794,7 +968,7 @@ button:active{
 
   <div class="card stat-card">
    <div class="stat-icon">
-    <i data-lucide="users"></i>
+    <i data-lucide="users-round"></i>
    </div>
    <div class="stat-number" id="userCount">0</div>
    <div class="stat-name">အသုံးပြုသူ</div>
@@ -802,7 +976,7 @@ button:active{
 
   <div class="card stat-card">
    <div class="stat-icon">
-    <i data-lucide="megaphone"></i>
+    <i data-lucide="audio-waveform"></i>
    </div>
    <div class="stat-number" id="adCount">0</div>
    <div class="stat-name">အပ်ထားသောကြော်ငြာ</div>
@@ -818,7 +992,7 @@ button:active{
 
   <div class="card stat-card">
    <div class="stat-icon">
-    <i data-lucide="users"></i>
+    <i data-lucide="users-round"></i>
    </div>
    <div class="stat-number" id="groupCount">0</div>
    <div class="stat-name">ချိတ်ဆက်ထားသော Group</div>
@@ -912,7 +1086,7 @@ button:active{
 
   <div class="card connect-card">
    <div class="connect-art">
-    <i data-lucide="users"></i>
+    <i data-lucide="users-round"></i>
    </div>
    <h3>Telegram Group</h3>
    <p>သင့်ရဲ့ Telegram Group ကို ချိတ်ဆက်ရန်။ Bot ကို Group ထဲ Admin အဖြစ် ထည့်သွင်းပါ။</p>
@@ -948,7 +1122,7 @@ button:active{
 <!-- ADS -->
 <section class="page" id="ads">
  <div class="card empty">
-  <div class="empty-icon"><i data-lucide="megaphone"></i></div>
+  <div class="empty-icon"><i data-lucide="audio-waveform"></i></div>
   <h3>ကြော်ငြာစင်တာ</h3>
   <p>ကြော်ငြာစနစ်ကို နောက်အဆင့်တွင် ဖွင့်လှစ်ပါမည်။</p>
  </div>
@@ -1035,15 +1209,18 @@ function toast(text){
 /* PAGE NAVIGATION */
 function showPage(id){
 
+ const target=document.getElementById(id);
+ if(!target)return;
+
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 
- document.getElementById(id).classList.add("active");
+ target.classList.add("active");
 
  document.querySelectorAll(".nav").forEach(b=>{
   b.classList.toggle("active",b.dataset.page===id);
  });
 
- document.getElementById("pageTitle").textContent=names[id];
+ document.getElementById("pageTitle").textContent=names[id]||"EARN HUB";
 
  document.getElementById("sidebar").classList.remove("open");
  document.getElementById("overlay").classList.remove("show");
@@ -1160,7 +1337,7 @@ function render(){
  animateCount(document.getElementById("channelCount"),channels.length);
  animateCount(document.getElementById("groupCount"),groups.length);
 
- // These values remain zero until connected to real backend statistics.
+ // Real backend statistics are not yet connected.
  animateCount(document.getElementById("userCount"),0);
  animateCount(document.getElementById("adCount"),0);
 
@@ -1172,12 +1349,12 @@ function render(){
  document.getElementById("groupList").innerHTML=
   groups.length
   ?`<div class="list">${groups.map(itemHTML).join("")}</div>`
-  :empty("users","Group မရှိသေးပါ","Group ချိတ်ဆက်ပြီးပါက ဒီနေရာမှာ ပေါ်လာပါမယ်။");
+  :empty("users-round","Group မရှိသေးပါ","Group ချိတ်ဆက်ပြီးပါက ဒီနေရာမှာ ပေါ်လာပါမယ်။");
 
  document.getElementById("recentConnections").innerHTML=
   connections.length
   ?`<div class="list">${connections.slice(0,5).map(itemHTML).join("")}</div>`
-  :empty("link-2","ချိတ်ဆက်ထားသော အကောင့်မရှိသေးပါ","စတင်ရန် Telegram ချိတ်ဆက်ပါ။");
+  :empty("orbit","ချိတ်ဆက်ထားသော အကောင့်မရှိသေးပါ","စတင်ရန် Telegram ချိတ်ဆက်ပါ။");
 
  if(window.lucide)lucide.createIcons();
 }

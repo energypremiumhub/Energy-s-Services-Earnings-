@@ -1,8 +1,8 @@
 
 {
   "name": "earn-hub",
-  "version": "1.0.0",
-  "description": "EARN HUB Telegram Channel Platform",
+  "version": "2.0.0",
+  "description": "EARN HUB Telegram Channel Connection Platform",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

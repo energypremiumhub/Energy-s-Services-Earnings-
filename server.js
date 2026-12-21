@@ -1,3 +1,4 @@
+
 const express = require("express");
 const TelegramBot = require("node-telegram-bot-api");
 const fs = require("fs");
@@ -31,10 +32,7 @@ function loadData() {
 let database = loadData();
 
 function saveData() {
-  fs.writeFileSync(
-    DATA_FILE,
-    JSON.stringify(database, null, 2)
-  );
+  fs.writeFileSync(DATA_FILE, JSON.stringify(database, null, 2));
 }
 
 function makeCode() {
@@ -42,22 +40,15 @@ function makeCode() {
 }
 
 function isAdmin(member) {
-  return member &&
-    ["administrator", "creator"].includes(member.status);
+  return member && ["administrator", "creator"].includes(member.status);
 }
 
 async function verifyConnection(chatId, ownerId, type) {
   const chat = await bot.getChat(chatId);
+  const botInfo = await bot.getMe();
 
-  const botMember = await bot.getChatMember(
-    chatId,
-    (await bot.getMe()).id
-  );
-
-  const ownerMember = await bot.getChatMember(
-    chatId,
-    ownerId
-  );
+  const botMember = await bot.getChatMember(chatId, botInfo.id);
+  const ownerMember = await bot.getChatMember(chatId, ownerId);
 
   if (!isAdmin(botMember)) {
     throw new Error("Bot ကို Admin အဖြစ် ထည့်ပေးပါ။");
@@ -109,9 +100,7 @@ async function startConnection(msg, type) {
 
   const target = type === "channel" ? "Channel" : "Group";
 
-  await bot.sendMessage(
-    ownerId,
-    `🔗 EARN HUB ${target} Connection
+  await bot.sendMessage(ownerId, `🔗 EARN HUB ${target} Connection
 
 သင့် Connection Code:
 
@@ -124,15 +113,11 @@ ${code}
 
 /connect ${code}
 
-သတိပြုရန် - Code သည် 15 မိနစ်အတွင်းသာ အသုံးပြုနိုင်ပါတယ်။`
-  );
+သတိပြုရန် - Code သည် 15 မိနစ်အတွင်းသာ အသုံးပြုနိုင်ပါတယ်။`);
 }
 
 async function processCode(chatId, text, type, senderId = null) {
-  const match = text.match(
-    /^\/connect(?:@\w+)?\s+([A-Z0-9]{8})$/i
-  );
-
+  const match = text.match(/^\/connect(?:@\w+)?\s+([A-Z0-9]{8})$/i);
   if (!match) return;
 
   const code = match[1].toUpperCase();
@@ -154,3 +139,85 @@ async function processCode(chatId, text, type, senderId = null) {
     await bot.sendMessage(chatId, "❌ ဒီ Code ကို ထုတ်ပေးထားတဲ့ User ကိုယ်တိုင် ပို့ပေးပါ။");
     return;
   }
+
+  try {
+    const result = await verifyConnection(chatId, session.ownerId, type);
+    pending.delete(code);
+
+    await bot.sendMessage(session.ownerId, `✅ ${type.toUpperCase()} ချိတ်ဆက်မှု အောင်မြင်ပါပြီ။
+
+Name: ${result.title}
+Chat ID: ${result.chatId}
+Type: ${result.type}
+Bot: Admin
+Status: VERIFIED`);
+
+    if (type === "group") {
+      await bot.sendMessage(chatId, "✅ EARN HUB Connection Verified!");
+    }
+  } catch (error) {
+    await bot.sendMessage(session.ownerId, `❌ ချိတ်ဆက်မှု မအောင်မြင်ပါ။
+
+အကြောင်းရင်း: ${error.message}
+
+Admin Permission ကို စစ်ပြီး ပြန်ကြိုးစားပါ။`);
+  }
+}
+
+bot.onText(/\/start(?:\s+(\w+))?/, async (msg, match) => {
+  if (msg.chat.type !== "private") return;
+
+  const payload = match[1] || "";
+
+  try {
+    if (payload === "connect_channel") {
+      await startConnection(msg, "channel");
+    } else if (payload === "connect_group") {
+      await startConnection(msg, "group");
+    } else {
+      await bot.sendMessage(msg.chat.id, `👋 Welcome to EARN HUB!
+
+Channel ချိတ်ရန်:
+/start connect_channel
+
+Group ချိတ်ရန်:
+/start connect_group`);
+    }
+  } catch (error) {
+    console.error(error);
+  }
+});
+
+bot.on("channel_post", async msg => {
+  if (msg.text) {
+    await processCode(msg.chat.id, msg.text, "channel");
+  }
+});
+
+bot.on("message", async msg => {
+  if (!msg.text || msg.chat.type === "private") return;
+
+  if (/^\/connect(?:@\w+)?\s+/i.test(msg.text)) {
+    await processCode(msg.chat.id, msg.text, "group", msg.from?.id);
+  }
+});
+
+app.get("/api/health", (req, res) => {
+  res.json({
+    status: "online",
+    service: "EARN HUB Backend",
+    bot: "running"
+  });
+});
+
+app.get("/", (req, res) => {
+  res.send("EARN HUB Backend is running.");
+});
+
+bot.on("polling_error", error => {
+  console.error("Telegram polling error:", error.message);
+});
+
+app.listen(PORT, () => {
+  console.log(`EARN HUB Backend running on port ${PORT}`);
+});

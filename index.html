@@ -1,0 +1,735 @@
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EARN HUB</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f4f7fc;
+  color: #19243b;
+  padding-bottom: 85px;
+}
+
+header {
+  background: #ffffff;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 12px #00000008;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 800;
+  color: #245ce8;
+}
+
+.profile {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e9efff;
+  color: #245ce8;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+  padding: 18px;
+}
+
+.welcome {
+  margin: 12px 0 20px;
+}
+
+.welcome h2 {
+  font-size: 23px;
+  margin-bottom: 7px;
+}
+
+.welcome p {
+  color: #8993a7;
+  font-size: 13px;
+}
+
+.balance-card {
+  background: linear-gradient(125deg, #245ce8, #5688ff);
+  color: white;
+  padding: 23px;
+  border-radius: 22px;
+  box-shadow: 0 10px 25px #245ce833;
+  animation: appear .6s ease;
+}
+
+.balance-card p {
+  opacity: .85;
+  font-size: 13px;
+}
+
+.balance-card h1 {
+  font-size: 32px;
+  margin: 12px 0 18px;
+}
+
+.balance-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.balance-actions button {
+  flex: 1;
+  border: 1px solid #ffffff66;
+  color: white;
+  background: #ffffff20;
+  padding: 11px;
+  border-radius: 12px;
+  font-weight: bold;
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 26px 0 15px;
+}
+
+.section-title h3 {
+  font-size: 17px;
+}
+
+.section-title span {
+  color: #245ce8;
+  font-size: 12px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 17px;
+  padding: 17px;
+  border: 1px solid #edf0f6;
+}
+
+.stat-icon {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.stat-card h3 {
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+
+.stat-card p {
+  font-size: 12px;
+  color: #929bad;
+}
+
+.panel {
+  background: white;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid #edf0f6;
+  margin-bottom: 14px;
+}
+
+.panel h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.panel p {
+  color: #8b95a8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 14px;
+  background: #245ce8;
+  color: white;
+  border: none;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 15px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.primary-btn:active {
+  transform: scale(.97);
+  background: #1749c5;
+}
+
+.page {
+  display: none;
+  animation: appear .35s ease;
+}
+
+.page.active {
+  display: block;
+}
+
+.channel-card {
+  background: white;
+  border: 1px solid #e9edf5;
+  border-radius: 16px;
+  padding: 15px;
+  margin-bottom: 12px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  transition: .2s;
+}
+
+.channel-card.selected {
+  border: 2px solid #245ce8;
+  background: #f5f8ff;
+}
+
+.channel-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #eaf0ff;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.channel-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.channel-info h4 {
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.channel-info p {
+  color: #8993a7;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.channel-price {
+  text-align: right;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.channel-price small {
+  display: block;
+  color: #929bad;
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.select-btn {
+  border: none;
+  border-radius: 9px;
+  padding: 8px 10px;
+  margin-top: 7px;
+  background: #eaf0ff;
+  color: #245ce8;
+  font-weight: bold;
+  font-size: 11px;
+}
+
+.channel-card.selected .select-btn {
+  background: #245ce8;
+  color: white;
+}
+
+.summary {
+  position: sticky;
+  bottom: 78px;
+  background: white;
+  border: 1px solid #e5eaf4;
+  padding: 16px;
+  border-radius: 17px;
+  box-shadow: 0 5px 25px #00000012;
+  margin-top: 18px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 7px 0;
+  font-size: 13px;
+}
+
+.total {
+  color: #245ce8;
+  font-weight: bold;
+  font-size: 20px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #e2e7f0;
+  background: #fafbfe;
+  border-radius: 11px;
+  margin: 8px 0 15px;
+  outline: none;
+}
+
+label {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 5px;
+  box-shadow: 0 -4px 20px #0000000a;
+  z-index: 20;
+}
+
+.nav-item {
+  border: none;
+  background: transparent;
+  color: #929bad;
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.nav-item span {
+  font-size: 20px;
+}
+
+.nav-item.active {
+  color: #245ce8;
+  font-weight: bold;
+}
+
+.note {
+  background: #fff8e8;
+  border: 1px solid #ffebbd;
+  color: #8b681d;
+  padding: 13px;
+  border-radius: 12px;
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 14px;
+}
+
+.empty {
+  text-align: center;
+  padding: 35px 10px;
+  color: #929bad;
+  font-size: 13px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">EARN HUB</div>
+  <div class="profile">EH</div>
+</header>
+
+<main class="container">
+
+<!-- HOME -->
+<section class="page active" id="home">
+  <div class="welcome">
+    <h2>မင်္ဂလာပါ 👋</h2>
+    <p>EARN HUB မှ ကြိုဆိုပါတယ်။</p>
+  </div>
+
+  <div class="balance-card">
+    <p>လက်ရှိလက်ကျန်ငွေ</p>
+    <h1>0 Ks</h1>
+    <div class="balance-actions">
+      <button onclick="showPage('wallet')">ငွေထုတ်ရန်</button>
+      <button onclick="showPage('channels')">ကြော်ငြာတင်ရန်</button>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h3>Overview</h3>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-icon">📢</div>
+      <h3>0</h3>
+      <p>Campaigns</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">📺</div>
+      <h3>0</h3>
+      <p>Selected Channels</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">👁️</div>
+      <h3>0</h3>
+      <p>Total Views</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <h3>0 Ks</h3>
+      <p>Total Earnings</p>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h3>စတင်အသုံးပြုရန်</h3>
+  </div>
+
+  <div class="panel">
+    <h3>📢 ကြော်ငြာ Campaign ဖန်တီးပါ</h3>
+    <p>မိမိကြော်ငြာလိုသော Telegram Channel များကို ရွေးချယ်ပြီး Campaign စတင်နိုင်ပါသည်။</p>
+    <button class="primary-btn" onclick="showPage('channels')">
+      Channel ရွေးချယ်မည် →
+    </button>
+  </div>
+</section>
+
+<!-- CHANNELS -->
+<section class="page" id="channels">
+  <div class="welcome">
+    <h2>Channel ရွေးချယ်ရန်</h2>
+    <p>ကြော်ငြာတင်လိုသော Channel များကို ရွေးချယ်ပါ။</p>
+  </div>
+
+  <div class="panel">
+    <h3>📋 Campaign အချက်အလက်</h3>
+    <label>ကြော်ငြာအမည်</label>
+    <input id="campaignName" placeholder="ဥပမာ - My Product Ads">
+
+    <label>Campaign ကာလ</label>
+    <select id="duration">
+      <option value="7">7 Days</option>
+      <option value="14">14 Days</option>
+      <option value="30">30 Days</option>
+    </select>
+  </div>
+
+  <div class="section-title">
+    <h3>ရရှိနိုင်သော Channels</h3>
+    <span>500+ Members</span>
+  </div>
+
+  <div id="channelList"></div>
+
+  <div class="summary">
+    <div class="summary-row">
+      <span>ရွေးချယ်ထားသော Channel</span>
+      <strong id="selectedCount">0</strong>
+    </div>
+    <div class="summary-row">
+      <span>စုစုပေါင်းဈေးနှုန်း</span>
+      <strong class="total" id="totalPrice">0 Ks</strong>
+    </div>
+    <button class="primary-btn" onclick="createCampaign()">
+      ဆက်လက်လုပ်ဆောင်မည် →
+    </button>
+  </div>
+
+  <div class="note">
+    ⚠️ လက်ရှိ Channel စာရင်းသည် UI စမ်းသပ်ရန်အတွက် နမူနာစာရင်းဖြစ်ပါသည်။
+    အမှန်တကယ် Channel များကို နောက်ပိုင်း Database နှင့် ချိတ်ဆက်ပါမည်။
+  </div>
+</section>
+
+<!-- CAMPAIGNS -->
+<section class="page" id="campaigns">
+  <div class="welcome">
+    <h2>My Campaigns</h2>
+    <p>မိမိဖန်တီးထားသော ကြော်ငြာ Campaign များ။</p>
+  </div>
+
+  <div id="campaignList">
+    <div class="empty">
+      📢<br><br>
+      Campaign မရှိသေးပါ။
+    </div>
+  </div>
+</section>
+
+<!-- WALLET -->
+<section class="page" id="wallet">
+  <div class="welcome">
+    <h2>My Wallet</h2>
+    <p>ငွေလက်ကျန်နှင့် ငွေထုတ်ယူမှု။</p>
+  </div>
+
+  <div class="balance-card">
+    <p>Available Balance</p>
+    <h1>0 Ks</h1>
+    <p>ငွေထုတ်ယူနိုင်သော လက်ကျန်ငွေ</p>
+  </div>
+
+  <div class="section-title">
+    <h3>ငွေထုတ်ယူရန်</h3>
+  </div>
+
+  <div class="panel">
+    <label>ငွေပမာဏ (Ks)</label>
+    <input type="number" placeholder="ငွေပမာဏ ထည့်ပါ">
+
+    <label>ငွေလက်ခံမည့်နည်းလမ်း</label>
+    <select>
+      <option>WavePay</option>
+      <option>KBZPay</option>
+    </select>
+
+    <label>အကောင့်ဖုန်းနံပါတ်</label>
+    <input type="tel" placeholder="ဖုန်းနံပါတ်">
+
+    <button class="primary-btn" onclick="alert('Demo ဖြစ်သောကြောင့် ငွေထုတ်ခြင်း မလုပ်ဆောင်နိုင်သေးပါ။')">
+      ငွေထုတ်ရန် တောင်းဆိုမည်
+    </button>
+  </div>
+
+  <div class="note">
+    ဤ Wallet သည် Demo ဖြစ်ပါသည်။ အမှန်တကယ် ငွေလက်ကျန်နှင့် ငွေထုတ်ယူမှုများကို Backend ချိတ်ဆက်ပြီးမှ အသုံးပြုနိုင်ပါမည်။
+  </div>
+</section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="home" onclick="showPage('home')">
+    <span>🏠</span>Home
+  </button>
+  <button class="nav-item" data-page="channels" onclick="showPage('channels')">
+    <span>📢</span>Channels
+  </button>
+  <button class="nav-item" data-page="campaigns" onclick="showPage('campaigns')">
+    <span>📋</span>Campaigns
+  </button>
+  <button class="nav-item" data-page="wallet" onclick="showPage('wallet')">
+    <span>💰</span>Wallet
+  </button>
+</nav>
+
+<script>
+const channels = [
+  {
+    id: 1,
+    name: "Myanmar News",
+    members: "12,500",
+    views: 50,
+    price: 1000,
+    icon: "📰"
+  },
+  {
+    id: 2,
+    name: "Technology MM",
+    members: "8,200",
+    views: 50,
+    price: 1000,
+    icon: "💻"
+  },
+  {
+    id: 3,
+    name: "Entertainment Hub",
+    members: "25,000",
+    views: 50,
+    price: 1000,
+    icon: "🎬"
+  },
+  {
+    id: 4,
+    name: "Gaming Community",
+    members: "6,800",
+    views: 50,
+    price: 1000,
+    icon: "🎮"
+  }
+];
+
+let selectedChannels = [];
+let campaigns = [];
+
+function showPage(pageId) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  document.getElementById(pageId).classList.add("active");
+
+  document.querySelectorAll(".nav-item").forEach(item => {
+    item.classList.toggle(
+      "active",
+      item.dataset.page === pageId
+    );
+  });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderChannels() {
+  const list = document.getElementById("channelList");
+
+  list.innerHTML = channels.map(channel => {
+    const selected = selectedChannels.includes(channel.id);
+
+    return `
+      <div class="channel-card ${selected ? "selected" : ""}">
+        <div class="channel-avatar">${channel.icon}</div>
+
+        <div class="channel-info">
+          <h4>${channel.name}</h4>
+          <p>👥 ${channel.members} Members</p>
+          <p>👁️ ပုံမှန် View ${channel.views}</p>
+          <button class="select-btn"
+            onclick="toggleChannel(${channel.id})">
+            ${selected ? "✓ ရွေးထားသည်" : "+ ရွေးချယ်မည်"}
+          </button>
+        </div>
+
+        <div class="channel-price">
+          ${channel.price.toLocaleString()} Ks
+          <small>တစ် Channel</small>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  updateSummary();
+}
+
+function toggleChannel(id) {
+  if (selectedChannels.includes(id)) {
+    selectedChannels = selectedChannels.filter(x => x !== id);
+  } else {
+    selectedChannels.push(id);
+  }
+
+  renderChannels();
+}
+
+function updateSummary() {
+  const selected = channels.filter(c =>
+    selectedChannels.includes(c.id)
+  );
+
+  const total = selected.reduce((sum, c) => sum + c.price, 0);
+
+  document.getElementById("selectedCount").textContent =
+    selected.length;
+
+  document.getElementById("totalPrice").textContent =
+    total.toLocaleString() + " Ks";
+}
+
+function createCampaign() {
+  const name = document.getElementById("campaignName").value.trim();
+  const duration = document.getElementById("duration").value;
+
+  if (!name) {
+    alert("ကြော်ငြာအမည် ထည့်ပေးပါ။");
+    return;
+  }
+
+  if (selectedChannels.length === 0) {
+    alert("အနည်းဆုံး Channel တစ်ခု ရွေးပေးပါ။");
+    return;
+  }
+
+  const chosen = channels.filter(c =>
+    selectedChannels.includes(c.id)
+  );
+
+  const total = chosen.reduce((sum, c) => sum + c.price, 0);
+
+  campaigns.push({
+    name,
+    duration,
+    channels: chosen,
+    total
+  });
+
+  renderCampaigns();
+  selectedChannels = [];
+  document.getElementById("campaignName").value = "";
+  renderChannels();
+
+  showPage("campaigns");
+}
+
+function renderCampaigns() {
+  const list = document.getElementById("campaignList");
+
+  list.innerHTML = campaigns.map(campaign => `
+    <div class="panel">
+      <h3>📢 ${campaign.name}</h3>
+      <p>📅 ${campaign.duration} Days</p>
+      <p>📺 Channels: ${campaign.channels.length}</p>
+      <p>💰 Total: ${campaign.total.toLocaleString()} Ks</p>
+      <hr style="border:0;border-top:1px solid #edf0f6;margin:12px 0">
+      ${campaign.channels.map(c => `
+        <div class="summary-row">
+          <span>${c.name}</span>
+          <strong>${c.price.toLocaleString()} Ks</strong>
+        </div>
+      `).join("")}
+      <div class="note">
+        Demo Campaign — ငွေပေးချေမှုနှင့် ကြော်ငြာဖြန့်ချိမှု မချိတ်ဆက်ရသေးပါ။
+      </div>
+    </div>
+  `).join("");
+}
+
+renderChannels();
+</script>
+
+</body>
+</html>

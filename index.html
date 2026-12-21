@@ -1,618 +1,599 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="my">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffffff">
-<title>EARN HUB | Earn Smarter</title>
+<meta name="theme-color" content="#f5f8ff">
+<title>EARN HUB</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
 :root{
- --blue:#3478f6;
- --blue-dark:#205bd0;
- --blue-light:#edf4ff;
- --bg:#f6f8fc;
+ --blue:#438cff;
+ --blue2:#67b5ff;
+ --lav:#a995ff;
+ --ink:#202b43;
+ --muted:#8793aa;
+ --bg:#f5f8ff;
  --white:#fff;
- --text:#182338;
- --muted:#8490a5;
- --border:#e9edf4;
- --green:#18b77a;
- --red:#ed626c;
- --shadow:0 8px 30px rgba(31,65,120,.055);
+ --line:#edf1f8;
+ --shadow:0 12px 35px rgba(65,104,170,.09);
+ --radius:25px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
- font-family:Inter,Arial,sans-serif;
- background:var(--bg);color:var(--text);
+ font-family:'Noto Sans Myanmar',sans-serif;
+ background:var(--bg);
+ color:var(--ink);
  min-height:100vh;
+ overflow-x:hidden;
 }
 button,input,select,textarea{font:inherit}
-button{cursor:pointer}
+button{cursor:pointer;border:0}
 .app{min-height:100vh}
+.layout{max-width:1500px;margin:auto;padding:24px 32px 110px 32px;transition:.35s}
+.layout.nav-hidden{padding-left:32px}
 .sidebar{
- position:fixed;top:0;left:0;bottom:0;width:250px;
- background:#fff;border-right:1px solid var(--border);
- padding:27px 17px;z-index:20;
- display:flex;flex-direction:column;
+ position:fixed;left:25px;top:50%;transform:translateY(-50%);
+ width:78px;padding:15px 10px;
+ border:1px solid rgba(255,255,255,.9);
+ background:rgba(255,255,255,.72);
+ backdrop-filter:blur(22px);
+ border-radius:28px;z-index:50;
+ box-shadow:0 15px 45px rgba(66,105,170,.12);
+ transition:.35s;
 }
-.brand{display:flex;align-items:center;gap:11px;padding:0 10px 35px}
-.brand-logo{
- width:39px;height:39px;border-radius:13px;
- display:grid;place-items:center;color:white;
- font-size:20px;font-weight:800;
- background:linear-gradient(135deg,#4388ff,#225bd7);
- box-shadow:0 5px 14px #3478f633;
+.sidebar.hidden{transform:translate(-130px,-50%);opacity:0;pointer-events:none}
+.logo{
+ width:48px;height:48px;margin:0 auto 20px;border-radius:17px;
+ display:grid;place-items:center;color:white;font-size:22px;font-weight:800;
+ background:linear-gradient(135deg,var(--blue),var(--lav));
+ box-shadow:0 8px 20px #8ebaff66;
 }
-.brand-name{font-size:20px;font-weight:800;letter-spacing:-.8px}
-.brand-name span{color:var(--blue)}
-.nav-label{
- font-size:10px;font-weight:700;letter-spacing:1.5px;
- color:#a5afbe;padding:0 12px;margin:13px 0 10px;
-}
-.nav-item{
- width:100%;border:0;background:transparent;color:#78849a;
- display:flex;align-items:center;gap:13px;
- padding:12px 13px;border-radius:11px;margin:3px 0;
- font-size:13px;font-weight:600;text-align:left;
+.nav-list{display:flex;flex-direction:column;gap:8px}
+.nav-btn{
+ width:54px;height:53px;border-radius:17px;background:transparent;
+ color:#9aa6ba;display:grid;place-items:center;position:relative;
  transition:.25s;
 }
-.nav-item:hover{background:#f4f7fc;color:var(--blue);transform:translateX(3px)}
-.nav-item.active{background:var(--blue-light);color:var(--blue)}
-.nav-icon{font-size:18px;width:22px;text-align:center}
-.sidebar-bottom{margin-top:auto}
-.help-card{
- background:#f3f7ff;border:1px solid #e6eeff;
- padding:15px;border-radius:14px;margin:12px 3px;
+.nav-btn svg{width:22px;height:22px}
+.nav-btn:hover{background:#eff5ff;color:var(--blue);transform:translateY(-2px)}
+.nav-btn.active{background:linear-gradient(135deg,#e9f3ff,#f1edff);color:var(--blue)}
+.nav-btn.active:after{
+ content:"";position:absolute;left:-10px;width:4px;height:20px;
+ border-radius:8px;background:var(--blue);
 }
-.help-card strong{font-size:12px}
-.help-card p{font-size:10px;color:var(--muted);margin:6px 0 11px;line-height:1.5}
-.help-card button{
- border:0;background:var(--blue);color:white;
- padding:8px 12px;border-radius:8px;font-size:10px;font-weight:700;
+.nav-btn .tip{
+ position:absolute;left:65px;white-space:nowrap;background:#263650;
+ color:white;padding:7px 12px;border-radius:10px;font-size:12px;
+ opacity:0;pointer-events:none;transition:.2s;
 }
-.main{margin-left:250px;min-height:100vh}
+.nav-btn:hover .tip{opacity:1}
+.mobile-nav{display:none}
+.nav-toggle{
+ position:fixed;left:22px;bottom:24px;z-index:80;
+ width:48px;height:48px;border-radius:17px;color:var(--blue);
+ background:white;box-shadow:var(--shadow);font-size:20px;
+ border:1px solid var(--line);
+}
 .topbar{
- height:75px;background:#ffffffed;border-bottom:1px solid var(--border);
- display:flex;align-items:center;justify-content:space-between;
- padding:0 35px;position:sticky;top:0;z-index:15;
- backdrop-filter:blur(14px);
+ display:flex;justify-content:space-between;align-items:center;
+ gap:15px;margin-bottom:32px;
 }
-.page-heading{font-size:19px;font-weight:750}
-.top-actions{display:flex;align-items:center;gap:13px}
+.brand-mobile{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+.brand-mark{
+ width:39px;height:39px;border-radius:14px;display:grid;place-items:center;
+ color:white;background:linear-gradient(135deg,var(--blue),var(--lav));
+}
+.top-actions{display:flex;align-items:center;gap:12px}
 .icon-btn{
- width:38px;height:38px;border:1px solid var(--border);
- border-radius:11px;background:white;color:#65738a;
- position:relative;font-size:16px;
+ width:44px;height:44px;border-radius:15px;background:white;
+ color:#7e8ba3;box-shadow:0 5px 18px #506da00d;
+ border:1px solid var(--line);display:grid;place-items:center;
 }
-.dot{position:absolute;width:7px;height:7px;background:#f45d6a;border-radius:50%;top:7px;right:8px}
+.icon-btn svg{width:20px;height:20px}
+.profile-mini{
+ display:flex;align-items:center;gap:9px;padding:5px 12px 5px 5px;
+ background:white;border-radius:18px;border:1px solid var(--line);
+}
 .avatar{
- width:37px;height:37px;border-radius:12px;
- background:#e8f0ff;color:var(--blue);
- display:grid;place-items:center;font-weight:800;font-size:13px;
+ width:36px;height:36px;border-radius:13px;background:linear-gradient(135deg,#c6e4ff,#dcd1ff);
+ display:grid;place-items:center;font-size:17px;
 }
-.content{max-width:1400px;margin:auto;padding:30px 35px 50px}
-.page{display:none;animation:fade .3s ease}
+.profile-mini span{font-size:13px;font-weight:700}
+.page{display:none;animation:pageIn .48s cubic-bezier(.2,.8,.2,1)}
 .page.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.welcome{margin-bottom:25px}
-.welcome h2{font-size:23px;letter-spacing:-.8px}
-.welcome p{color:var(--muted);font-size:12px;margin-top:7px}
-.grid{display:grid;gap:18px}
-.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:23px}
-.card{
- background:white;border:1px solid var(--border);
- border-radius:17px;padding:20px;box-shadow:var(--shadow);
- min-width:0;
+@keyframes pageIn{
+ from{opacity:0;transform:translateY(18px) scale(.99);filter:blur(4px)}
+ to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
 }
+.page-heading{margin-bottom:24px}
+.page-heading h1{font-size:clamp(25px,3vw,34px);font-weight:800;letter-spacing:-.5px}
+.page-heading p{font-size:14px;color:var(--muted);margin-top:7px}
+.hero{
+ position:relative;overflow:hidden;padding:30px 32px;border-radius:30px;
+ color:white;background:linear-gradient(120deg,#438cff,#76b9ff 55%,#a995ff);
+ box-shadow:0 18px 45px rgba(70,139,255,.2);
+ margin-bottom:24px;
+}
+.hero:before,.hero:after{
+ content:"";position:absolute;border-radius:50%;background:#ffffff18;
+}
+.hero:before{width:220px;height:220px;right:-45px;top:-105px}
+.hero:after{width:130px;height:130px;right:130px;bottom:-95px}
+.hero-content{position:relative;z-index:1;max-width:570px}
+.hero small{font-size:13px;opacity:.85}
+.hero h2{font-size:clamp(24px,4vw,35px);line-height:1.55;margin:9px 0}
+.hero p{font-size:14px;opacity:.9;line-height:1.9}
+.hero .hero-btn{
+ background:white;color:#438cff;padding:12px 20px;border-radius:14px;
+ margin-top:19px;font-weight:700;font-size:13px;
+ transition:.25s;
+}
+.hero .hero-btn:hover{transform:translateY(-3px);box-shadow:0 8px 20px #234c8833}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:25px}
+.stat-card,.panel,.channel-card,.action-card{
+ background:white;border:1px solid var(--line);border-radius:var(--radius);
+ box-shadow:var(--shadow);
+}
+.stat-card{padding:21px;transition:.3s;animation:cardIn .5s both}
+.stat-card:hover,.channel-card:hover,.action-card:hover{transform:translateY(-4px)}
+@keyframes cardIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
 .stat-top{display:flex;justify-content:space-between;align-items:center}
 .stat-icon{
- width:39px;height:39px;border-radius:12px;
- background:var(--blue-light);display:grid;place-items:center;font-size:18px;
+ width:43px;height:43px;border-radius:15px;display:grid;place-items:center;
+ font-size:19px;background:#edf5ff;color:var(--blue)
 }
-.stat-card p{color:var(--muted);font-size:11px;font-weight:600;margin:15px 0 7px}
-.stat-card h3{font-size:23px;letter-spacing:-.7px}
-.stat-foot{font-size:10px;color:var(--green);margin-top:9px;font-weight:600}
-.section-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
-.section-row h3{font-size:15px;font-weight:750}
-.link-btn{border:0;background:none;color:var(--blue);font-size:11px;font-weight:700}
-.dashboard-grid{grid-template-columns:1.5fr 1fr}
-.chart-box{height:220px;margin-top:15px;position:relative}
-.chart-box svg{width:100%;height:100%;overflow:visible}
-.chart-labels{display:flex;justify-content:space-between;color:#9ba5b5;font-size:9px;margin-top:3px}
-.activity{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #f0f2f6}
+.stat-card:nth-child(2) .stat-icon{background:#f1edff;color:#967cff}
+.stat-card:nth-child(3) .stat-icon{background:#e9fbf5;color:#38b68d}
+.stat-card:nth-child(4) .stat-icon{background:#fff3e9;color:#f0a15c}
+.stat-card small{font-size:12px;color:var(--muted)}
+.stat-card h3{font-size:25px;margin-top:14px;font-weight:800}
+.stat-card p{font-size:11px;color:#a1adbf;margin-top:4px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 0 15px}
+.section-head h3{font-size:18px;font-weight:800}
+.text-btn{background:transparent;color:var(--blue);font-size:13px;font-weight:700}
+.grid-2{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.panel{padding:23px}
+.panel-title{font-size:16px;font-weight:800;margin-bottom:17px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.quick{
+ padding:16px 8px;border-radius:19px;background:#f7f9ff;
+ text-align:center;color:var(--ink);transition:.25s;
+}
+.quick:hover{background:#edf4ff;transform:translateY(-3px)}
+.quick .q-icon{font-size:23px;margin-bottom:8px}
+.quick span{font-size:12px;font-weight:600}
+.activity{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .activity:last-child{border:0}
-.activity-icon{width:35px;height:35px;border-radius:11px;background:#eef4ff;display:grid;place-items:center}
-.activity-info{flex:1;min-width:0}
-.activity-info strong{display:block;font-size:11px}
-.activity-info span{font-size:9px;color:var(--muted);display:block;margin-top:5px}
-.activity-amount{font-size:11px;font-weight:750}
-.positive{color:var(--green)}.negative{color:var(--red)}
-.btn{
- border:0;border-radius:10px;background:var(--blue);color:white;
- padding:11px 16px;font-size:11px;font-weight:700;
- box-shadow:0 5px 13px #3478f625;transition:.2s;
-}
-.btn:hover{background:var(--blue-dark);transform:translateY(-2px)}
-.btn-light{background:var(--blue-light);color:var(--blue);box-shadow:none}
-.btn-light:hover{background:#dce9ff}
-.btn-outline{background:white;color:var(--blue);border:1px solid #dce7fa;box-shadow:none}
-.btn-danger{background:#fff0f1;color:var(--red);box-shadow:none}
-.page-title{font-size:22px;font-weight:800;letter-spacing:-.7px}
-.page-sub{color:var(--muted);font-size:11px;margin:8px 0 24px}
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.activity-icon{width:38px;height:38px;border-radius:13px;background:#edf5ff;display:grid;place-items:center}
+.activity div:nth-child(2){flex:1}
+.activity b{font-size:12px;display:block}
+.activity small{font-size:11px;color:var(--muted)}
+.activity strong{font-size:12px;color:#35ad88}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
 .search{
- height:40px;min-width:190px;max-width:300px;width:100%;
- border:1px solid var(--border);border-radius:10px;
- background:white;padding:0 13px;font-size:11px;outline:none;
+ flex:1;min-width:190px;position:relative;
 }
-.search:focus,.field:focus{border-color:#8bb2ff;box-shadow:0 0 0 3px #3478f610}
-.channel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.channel-card{transition:.25s}
-.channel-card:hover{transform:translateY(-4px);border-color:#c9dcff;box-shadow:0 12px 30px #3478f611}
-.channel-head{display:flex;align-items:center;gap:11px}
-.channel-avatar{width:42px;height:42px;border-radius:14px;background:#edf3ff;display:grid;place-items:center;font-size:20px}
-.channel-head strong{font-size:12px}
-.channel-head small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
-.channel-meta{display:flex;justify-content:space-between;padding:16px 0;color:var(--muted);font-size:10px}
-.channel-meta b{color:var(--text)}
-.status{padding:5px 9px;border-radius:20px;font-size:9px;font-weight:700;display:inline-block}
-.status.active{background:#e8f9f1;color:#17a76c}
-.status.pending{background:#fff6e6;color:#d89526}
-.status.paused{background:#f0f2f6;color:#7d8798}
-.campaign-list{display:grid;gap:12px}
-.campaign-item{display:flex;align-items:center;gap:15px}
-.campaign-symbol{width:43px;height:43px;flex-shrink:0;background:#edf4ff;border-radius:13px;display:grid;place-items:center;font-size:19px}
-.campaign-info{flex:1;min-width:0}
-.campaign-info strong{font-size:12px}
-.campaign-info p{font-size:10px;color:var(--muted);margin-top:5px}
-.progress{height:6px;background:#edf0f5;border-radius:20px;overflow:hidden;margin-top:10px}
-.progress span{display:block;height:100%;background:var(--blue);border-radius:20px}
-.campaign-side{text-align:right;min-width:80px}
-.campaign-side strong{font-size:12px}
-.campaign-side p{font-size:9px;color:var(--muted);margin-top:6px}
-.wallet-hero{
- background:linear-gradient(115deg,#3478f6,#235bd1);
- border-radius:19px;color:white;padding:26px;
- position:relative;overflow:hidden;min-height:175px;
+.search input,.field input,.field select,.field textarea{
+ width:100%;border:1px solid #e8edf6;background:white;border-radius:15px;
+ padding:13px 15px;outline:none;color:var(--ink);font-size:13px;
+ transition:.2s;
 }
-.wallet-hero:after{
- content:"";position:absolute;width:220px;height:220px;border-radius:50%;
- border:1px solid #ffffff28;right:-40px;top:-90px;
- box-shadow:0 0 0 28px #ffffff09,0 0 0 58px #ffffff07;
+.search input:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#83b7ff;box-shadow:0 0 0 4px #438cff12}
+.filter{
+ border:1px solid var(--line);background:white;border-radius:14px;
+ padding:0 14px;color:#71809a;font-size:13px;
 }
-.wallet-hero small{font-size:11px;color:#dce8ff}
-.wallet-hero h2{font-size:34px;margin:14px 0 20px;letter-spacing:-1px}
-.wallet-buttons{display:flex;gap:9px;position:relative;z-index:1}
-.wallet-buttons button{padding:10px 15px;border:0;border-radius:9px;font-size:10px;font-weight:700}
-.wallet-buttons .white{background:white;color:var(--blue)}
-.wallet-buttons .trans{background:#ffffff20;color:white;border:1px solid #ffffff4a}
-.wallet-grid{grid-template-columns:1.1fr .9fr;margin-bottom:20px}
+.channel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.channel-card{padding:20px;transition:.3s}
+.channel-top{display:flex;align-items:center;gap:12px}
+.channel-avatar{width:49px;height:49px;border-radius:17px;background:linear-gradient(135deg,#d8edff,#e9e1ff);display:grid;place-items:center;font-size:22px}
+.channel-card h4{font-size:14px}
+.channel-card small{font-size:11px;color:var(--muted)}
+.channel-info{display:flex;justify-content:space-between;margin:20px 0 14px}
+.channel-info span{font-size:11px;color:var(--muted)}
+.channel-info b{display:block;font-size:14px;color:var(--ink);margin-top:4px}
+.primary-btn,.secondary-btn,.danger-btn{
+ border-radius:14px;padding:12px 18px;font-weight:700;font-size:13px;transition:.25s
+}
+.primary-btn{background:linear-gradient(110deg,var(--blue),#76b9ff);color:white;box-shadow:0 7px 18px #438cff2c}
+.primary-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px #438cff44}
+.secondary-btn{background:#eff5ff;color:var(--blue)}
+.danger-btn{background:#fff0f1;color:#e36c7b}
+.full{width:100%}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.field small{display:block;color:var(--muted);font-size:11px;margin-top:6px}
+.field textarea{min-height:100px;resize:vertical}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+.amount-box{padding:20px;border-radius:20px;background:linear-gradient(135deg,#edf5ff,#f3efff);margin-bottom:18px}
+.amount-box small{color:#7787a2;font-size:12px}
+.amount-box h2{font-size:29px;color:var(--blue);margin-top:7px}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;white-space:nowrap}
-th{text-align:left;font-size:9px;color:#9aa5b5;font-weight:700;padding:13px 12px;border-bottom:1px solid var(--border)}
-td{font-size:10px;padding:15px 12px;border-bottom:1px solid #f1f3f7}
-td strong{font-size:10px}
-tr:last-child td{border-bottom:0}
-.form-card{max-width:650px}
-.form-group{margin-bottom:17px}
-.form-group label{display:block;font-size:11px;font-weight:700;margin-bottom:8px}
-.field{
- width:100%;height:43px;padding:0 12px;border:1px solid var(--border);
- background:white;border-radius:10px;font-size:11px;outline:none;color:var(--text);
-}
-textarea.field{height:100px;padding:12px;resize:vertical}
-.form-note{font-size:10px;color:var(--muted);line-height:1.6;margin:13px 0}
-.profile-head{display:flex;align-items:center;gap:16px;margin-bottom:23px}
-.profile-avatar{width:65px;height:65px;border-radius:20px;background:#eaf1ff;color:var(--blue);display:grid;place-items:center;font-size:23px;font-weight:800}
-.profile-head h3{font-size:16px}
-.profile-head p{font-size:10px;color:var(--muted);margin-top:6px}
-.setting-row{display:flex;align-items:center;justify-content:space-between;padding:17px 0;border-bottom:1px solid var(--border);gap:10px}
-.setting-row:last-child{border:0}
-.setting-row strong{font-size:11px}
-.setting-row p{font-size:9px;color:var(--muted);margin-top:5px}
-.switch{width:39px;height:22px;border-radius:30px;background:#dce2eb;border:0;padding:3px;transition:.2s}
-.switch:after{content:"";display:block;width:16px;height:16px;background:white;border-radius:50%;transition:.2s}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:15px 12px;border-bottom:1px solid var(--line);font-size:12px}
+th{color:#98a4b7;font-weight:600;background:#fafbfe}
+td{font-weight:600}
+.status{display:inline-block;padding:6px 10px;border-radius:9px;background:#e9faf3;color:#32a984;font-size:10px}
+.status.pending{background:#fff5e7;color:#e5a14d}
+.status.cancel{background:#fff0f1;color:#df7480}
+.wallet-hero{padding:28px;border-radius:27px;background:linear-gradient(125deg,#202e50,#486ca7);color:white;margin-bottom:20px}
+.wallet-hero small{opacity:.7;font-size:12px}
+.wallet-hero h2{font-size:34px;margin:10px 0}
+.wallet-actions{display:flex;gap:10px;flex-wrap:wrap}
+.wallet-actions button{padding:11px 18px;border-radius:13px;font-size:12px;font-weight:700}
+.wallet-actions .light{background:white;color:#345d9d}
+.wallet-actions .ghost{background:#ffffff1c;color:white;border:1px solid #ffffff33}
+.notice{padding:15px;border-radius:16px;background:#f0f6ff;color:#6484b5;font-size:12px;line-height:1.8;margin:15px 0}
+.notification{display:flex;gap:13px;padding:17px 0;border-bottom:1px solid var(--line)}
+.notification .n-icon{width:43px;height:43px;border-radius:15px;background:#eef5ff;display:grid;place-items:center}
+.notification h4{font-size:13px}
+.notification p{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.7}
+.notification small{font-size:10px;color:#a7b0bf}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 0;border-bottom:1px solid var(--line)}
+.setting-row b{font-size:13px;display:block}
+.setting-row small{font-size:11px;color:var(--muted)}
+.switch{width:48px;height:27px;border-radius:30px;background:#dce3ee;padding:3px;transition:.2s}
+.switch:after{content:"";display:block;width:21px;height:21px;border-radius:50%;background:white;transition:.2s;box-shadow:0 2px 5px #0002}
 .switch.on{background:var(--blue)}
-.switch.on:after{transform:translateX(17px)}
-.notification{display:flex;gap:13px;padding:16px 0;border-bottom:1px solid var(--border)}
-.notification:last-child{border:0}
-.notification h4{font-size:11px}
-.notification p{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.5}
-.notification time{font-size:9px;color:#a5afbe;display:block;margin-top:7px}
-.empty{padding:35px;text-align:center;color:var(--muted);font-size:11px}
-.empty div{font-size:29px;margin-bottom:10px}
-.mobile-nav{
- display:none;position:fixed;bottom:0;left:0;right:0;z-index:30;
- background:#ffffffed;border-top:1px solid var(--border);
- backdrop-filter:blur(14px);padding:8px 4px calc(8px + env(safe-area-inset-bottom));
- justify-content:space-around;
-}
-.mobile-nav button{border:0;background:none;color:#929db0;font-size:9px;font-weight:600;display:grid;gap:4px;justify-items:center;min-width:50px}
-.mobile-nav button span{font-size:19px}
-.mobile-nav button.active{color:var(--blue)}
-.modal-backdrop{
- display:none;position:fixed;inset:0;background:#17243b70;
- z-index:50;align-items:center;justify-content:center;padding:20px;
-}
+.switch.on:after{transform:translateX(21px)}
+.help-item{padding:17px;border:1px solid var(--line);border-radius:17px;margin-bottom:10px}
+.help-item b{font-size:13px}
+.help-item p{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.8}
+.empty{padding:35px;text-align:center;color:var(--muted);font-size:13px}
+.empty div{font-size:32px;margin-bottom:10px}
+.modal-backdrop{position:fixed;inset:0;background:#1c2b4780;backdrop-filter:blur(5px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
 .modal-backdrop.show{display:flex;animation:fade .2s}
-.modal{width:100%;max-width:430px;background:white;border-radius:18px;padding:23px;box-shadow:0 25px 70px #10203a35}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-.modal-head h3{font-size:16px}
-.close{border:0;background:#f1f4f9;width:30px;height:30px;border-radius:9px}
+.modal{width:min(440px,100%);background:white;border-radius:26px;padding:25px;box-shadow:0 25px 70px #172b4c33;animation:modalIn .3s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:translateY(15px) scale(.96)}to{opacity:1;transform:none}}
+.modal h3{font-size:18px;margin-bottom:8px}
+.modal p{font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:18px}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px}
 .toast{
- position:fixed;bottom:90px;left:50%;transform:translate(-50%,20px);
- background:#182338;color:white;padding:12px 18px;border-radius:10px;
- font-size:11px;opacity:0;pointer-events:none;transition:.25s;z-index:80;
- white-space:nowrap;
+ position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);
+ background:#263650;color:white;padding:12px 18px;border-radius:14px;
+ font-size:12px;z-index:150;opacity:0;pointer-events:none;transition:.3s;
+ box-shadow:0 10px 30px #0002;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.footer{text-align:center;color:#a3adbb;font-size:9px;padding:25px}
+.footer-note{font-size:10px;color:#a0aabd;text-align:center;margin-top:30px}
 @media(max-width:1050px){
- .stats{grid-template-columns:repeat(2,1fr)}
+ .layout{padding-left:115px;padding-right:22px}
+ .stats-grid{grid-template-columns:repeat(2,1fr)}
  .channel-grid{grid-template-columns:repeat(2,1fr)}
 }
-@media(max-width:760px){
+@media(max-width:700px){
+ .layout{padding:18px 15px 110px}
  .sidebar{display:none}
- .main{margin-left:0}
- .topbar{height:62px;padding:0 17px}
- .page-heading{font-size:16px}
- .content{padding:22px 15px 95px}
- .welcome h2{font-size:20px}
- .stats{gap:10px}
- .card{padding:15px;border-radius:14px}
- .stat-card h3{font-size:19px}
- .stat-card p{font-size:10px}
- .stat-foot{font-size:9px}
- .dashboard-grid,.wallet-grid{grid-template-columns:1fr}
+ .nav-toggle{left:auto;right:15px;bottom:92px;width:42px;height:42px}
+ .topbar{margin-bottom:23px}
+ .brand-mobile{font-size:16px}
+ .top-actions{gap:7px}
+ .profile-mini span{display:none}
+ .profile-mini{padding:4px}
+ .hero{padding:25px 21px;border-radius:25px}
+ .stats-grid{gap:10px}
+ .stat-card{padding:15px;border-radius:19px}
+ .stat-card h3{font-size:20px}
+ .stat-card small{font-size:11px}
+ .stat-icon{width:36px;height:36px;font-size:16px}
+ .grid-2{grid-template-columns:1fr}
+ .quick-grid{grid-template-columns:repeat(2,1fr)}
  .channel-grid{grid-template-columns:1fr}
- .mobile-nav{display:flex}
- .toolbar{align-items:stretch}
- .toolbar .search{min-width:0}
- .toolbar .btn{padding:10px}
- .campaign-item{gap:10px}
- .campaign-side{min-width:64px}
- .page-title{font-size:20px}
- .wallet-hero h2{font-size:29px}
- .footer{padding-bottom:15px}
+ .panel{padding:18px}
+ .form-grid{grid-template-columns:1fr;gap:0}
+ .page-heading h1{font-size:25px}
+ .mobile-nav{
+  display:flex;position:fixed;bottom:13px;left:50%;transform:translateX(-50%);
+  width:min(94%,430px);padding:8px 10px;gap:3px;justify-content:space-around;
+  border:1px solid #ffffffc9;border-radius:23px;
+  background:rgba(255,255,255,.83);backdrop-filter:blur(22px);
+  box-shadow:0 12px 35px #385b921c;z-index:60;transition:.3s;
+ }
+ .mobile-nav.hidden{transform:translate(-50%,150%);opacity:0;pointer-events:none}
+ .mobile-nav button{width:48px;height:48px;border-radius:16px;background:transparent;color:#9ba8bc;display:grid;place-items:center}
+ .mobile-nav button.active{color:var(--blue);background:#edf5ff}
+ .mobile-nav svg{width:21px;height:21px}
+ .mobile-nav button span{display:none}
+ .wallet-hero h2{font-size:28px}
 }
-@media(max-width:370px){
- .stats{grid-template-columns:1fr 1fr}
- .stat-card h3{font-size:17px}
- .mobile-nav button{min-width:43px;font-size:8px}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 </style>
 </head>
 <body>
 <div class="app">
-
-<aside class="sidebar">
- <div class="brand">
-  <div class="brand-logo">E</div>
-  <div class="brand-name">EARN <span>HUB</span></div>
- </div>
- <div class="nav-label">MAIN MENU</div>
- <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span>Dashboard</button>
- <button class="nav-item" data-page="channels"><span class="nav-icon">▣</span>Browse Channels</button>
- <button class="nav-item" data-page="create"><span class="nav-icon">＋</span>Create Campaign</button>
- <button class="nav-item" data-page="campaigns"><span class="nav-icon">◫</span>My Campaigns</button>
- <div class="nav-label">FINANCE</div>
- <button class="nav-item" data-page="wallet"><span class="nav-icon">▤</span>My Wallet</button>
- <button class="nav-item" data-page="deposit"><span class="nav-icon">↙</span>Deposit</button>
- <button class="nav-item" data-page="withdraw"><span class="nav-icon">↗</span>Withdraw</button>
- <button class="nav-item" data-page="transactions"><span class="nav-icon">⇄</span>Transactions</button>
- <div class="nav-label">ACCOUNT</div>
- <button class="nav-item" data-page="notifications"><span class="nav-icon">♧</span>Notifications</button>
- <button class="nav-item" data-page="profile"><span class="nav-icon">◎</span>My Profile</button>
- <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
- <div class="sidebar-bottom">
-  <div class="help-card">
-   <strong>Need some help?</strong>
-   <p>Our support team is here to help you.</p>
-   <button onclick="go('support')">Get Support →</button>
-  </div>
-  <button class="nav-item" data-page="support"><span class="nav-icon">?</span>Help & Support</button>
- </div>
+<aside class="sidebar" id="sidebar">
+ <div class="logo">E</div>
+ <nav class="nav-list" id="desktopNav"></nav>
 </aside>
 
-<main class="main">
- <header class="topbar">
-  <div class="page-heading" id="topTitle">Dashboard</div>
-  <div class="top-actions">
-   <button class="icon-btn" onclick="go('notifications')" aria-label="Notifications">♧<i class="dot"></i></button>
-   <button class="avatar" onclick="go('profile')">U</button>
-  </div>
- </header>
+<button class="nav-toggle" id="navToggle" title="လမ်းညွှန်ဖျောက်/ဖော်">☰</button>
 
- <div class="content">
-
- <!-- HOME -->
- <section class="page active" id="home">
-  <div class="welcome">
-   <h2>Welcome back, User! 👋</h2>
-   <p>Here's what's happening with your EARN HUB account today.</p>
-  </div>
-  <div class="grid stats">
-   <div class="card stat-card"><div class="stat-top"><span class="stat-icon">💰</span><span class="status active">+12.5%</span></div><p>Total Balance</p><h3>12,500 <small style="font-size:11px">Ks</small></h3><div class="stat-foot">Available balance</div></div>
-   <div class="card stat-card"><div class="stat-top"><span class="stat-icon">📈</span><span class="status active">+8.2%</span></div><p>Total Earnings</p><h3>35,800 <small style="font-size:11px">Ks</small></h3><div class="stat-foot">Lifetime earnings</div></div>
-   <div class="card stat-card"><div class="stat-top"><span class="stat-icon">📢</span><span class="status active">Active</span></div><p>Active Campaigns</p><h3>03</h3><div class="stat-foot">Campaign overview</div></div>
-   <div class="card stat-card"><div class="stat-top"><span class="stat-icon">👁️</span><span class="status active">+5.4%</span></div><p>Total Views</p><h3>8,450</h3><div class="stat-foot">Across campaigns</div></div>
-  </div>
-  <div class="grid dashboard-grid">
-   <div class="card">
-    <div class="section-row"><h3>Earnings Overview</h3><span class="status active">This Week</span></div>
-    <div class="chart-box">
-     <svg viewBox="0 0 600 190" preserveAspectRatio="none">
-      <defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3478f6" stop-opacity=".2"/><stop offset="1" stop-color="#3478f6" stop-opacity="0"/></linearGradient></defs>
-      <path d="M0 155 L0 135 Q45 130 85 112 T170 122 T255 70 T340 92 T425 45 T510 70 T600 20 L600 155 Z" fill="url(#fill)"/>
-      <path d="M0 135 Q45 130 85 112 T170 122 T255 70 T340 92 T425 45 T510 70 T600 20" fill="none" stroke="#3478f6" stroke-width="3" stroke-linecap="round"/>
-      <g fill="#3478f6"><circle cx="85" cy="112" r="4"/><circle cx="170" cy="122" r="4"/><circle cx="255" cy="70" r="4"/><circle cx="340" cy="92" r="4"/><circle cx="425" cy="45" r="4"/><circle cx="510" cy="70" r="4"/><circle cx="600" cy="20" r="4"/></g>
-      <g stroke="#edf0f5" stroke-dasharray="4 5"><path d="M0 45H600 M0 100H600 M0 155H600"/></g>
-     </svg>
-    </div>
-    <div class="chart-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-   </div>
-   <div class="card">
-    <div class="section-row"><h3>Recent Activity</h3><button class="link-btn" onclick="go('transactions')">View all</button></div>
-    <div class="activity"><div class="activity-icon">💵</div><div class="activity-info"><strong>Campaign earnings</strong><span>Today, 10:30 AM</span></div><div class="activity-amount positive">+500 Ks</div></div>
-    <div class="activity"><div class="activity-icon">📥</div><div class="activity-info"><strong>Wallet deposit</strong><span>Yesterday</span></div><div class="activity-amount positive">+2,000 Ks</div></div>
-    <div class="activity"><div class="activity-icon">📤</div><div class="activity-info"><strong>Withdrawal</strong><span>20 Dec, 2026</span></div><div class="activity-amount negative">-1,000 Ks</div></div>
-   </div>
-  </div>
-  <div style="height:22px"></div>
-  <div class="section-row"><h3>Quick Actions</h3></div>
-  <div class="grid stats">
-   <button class="card" style="text-align:left;border:1px solid var(--border)" onclick="go('channels')"><span class="stat-icon">📡</span><p>Browse Channels</p><strong style="font-size:11px">Explore channels →</strong></button>
-   <button class="card" style="text-align:left;border:1px solid var(--border)" onclick="go('create')"><span class="stat-icon">➕</span><p>New Campaign</p><strong style="font-size:11px">Create an ad →</strong></button>
-   <button class="card" style="text-align:left;border:1px solid var(--border)" onclick="go('deposit')"><span class="stat-icon">💳</span><p>Add Funds</p><strong style="font-size:11px">Deposit money →</strong></button>
-   <button class="card" style="text-align:left;border:1px solid var(--border)" onclick="go('withdraw')"><span class="stat-icon">🏦</span><p>Withdraw</p><strong style="font-size:11px">Request payout →</strong></button>
-  </div>
- </section>
-
- <!-- CHANNELS -->
- <section class="page" id="channels">
-  <h2 class="page-title">Browse Channels</h2><p class="page-sub">Discover channels available for advertising.</p>
-  <div class="toolbar"><input class="search" placeholder="Search channels..." oninput="filterCards(this.value,'channel-grid')"><button class="btn btn-light" onclick="toast('Filter options coming soon')">☷ Filters</button></div>
-  <div class="grid channel-grid" id="channelGrid">
-   <div class="card channel-card"><div class="channel-head"><div class="channel-avatar">🎮</div><div><strong>Gaming Myanmar</strong><small>@gaming_myanmar</small></div></div><div class="channel-meta"><span>Members</span><b>25,400</b></div><div class="channel-meta"><span>Average Views</span><b>8,200</b></div><div class="section-row"><span class="status active">Available</span><b style="font-size:12px">1,000 Ks</b></div><button class="btn" style="width:100%" onclick="channelInfo('Gaming Myanmar','25,400','8,200','1,000')">View Details</button></div>
-   <div class="card channel-card"><div class="channel-head"><div class="channel-avatar">📰</div><div><strong>Myanmar Daily News</strong><small>@daily_mm_news</small></div></div><div class="channel-meta"><span>Members</span><b>18,600</b></div><div class="channel-meta"><span>Average Views</span><b>6,500</b></div><div class="section-row"><span class="status active">Available</span><b style="font-size:12px">1,000 Ks</b></div><button class="btn" style="width:100%" onclick="channelInfo('Myanmar Daily News','18,600','6,500','1,000')">View Details</button></div>
-   <div class="card channel-card"><div class="channel-head"><div class="channel-avatar">💻</div><div><strong>Tech & Digital</strong><small>@tech_digital_mm</small></div></div><div class="channel-meta"><span>Members</span><b>12,300</b></div><div class="channel-meta"><span>Average Views</span><b>4,100</b></div><div class="section-row"><span class="status active">Available</span><b style="font-size:12px">1,000 Ks</b></div><button class="btn" style="width:100%" onclick="channelInfo('Tech & Digital','12,300','4,100','1,000')">View Details</button></div>
-   <div class="card channel-card"><div class="channel-head"><div class="channel-avatar">🎬</div><div><strong>Movie Updates</strong><small>@movie_updates_mm</small></div></div><div class="channel-meta"><span>Members</span><b>32,100</b></div><div class="channel-meta"><span>Average Views</span><b>11,000</b></div><div class="section-row"><span class="status active">Available</span><b style="font-size:12px">1,000 Ks</b></div><button class="btn" style="width:100%" onclick="channelInfo('Movie Updates','32,100','11,000','1,000')">View Details</button></div>
-   <div class="card channel-card"><div class="channel-head"><div class="channel-avatar">📚</div><div><strong>Study Myanmar</strong><small>@study_myanmar</small></div></div><div class="channel-meta"><span>Members</span><b>9,800</b></div><div class="channel-meta"><span>Average Views</span><b>3,600</b></div><div class="section-row"><span class="status active">Available</span><b style="font-size:12px">1,000 Ks</b></div><button class="btn" style="width:100%" onclick="channelInfo('Study Myanmar','9,800','3,600','1,000')">View Details</button></div>
-   <div class="card channel-card"><div class="channel-head"><div class="channel-avatar">💼</div><div><strong>Jobs & Opportunities</strong><small>@jobs_opportunities</small></div></div><div class="channel-meta"><span>Members</span><b>15,700</b></div><div class="channel-meta"><span>Average Views</span><b>5,200</b></div><div class="section-row"><span class="status active">Available</span><b style="font-size:12px">1,000 Ks</b></div><button class="btn" style="width:100%" onclick="channelInfo('Jobs & Opportunities','15,700','5,200','1,000')">View Details</button></div>
-  </div>
- </section>
-
- <!-- CREATE -->
- <section class="page" id="create">
-  <h2 class="page-title">Create Campaign</h2><p class="page-sub">Set up your advertising campaign.</p>
-  <div class="card form-card">
-   <div class="form-group"><label>Campaign Name</label><input class="field" id="campaignName" placeholder="Enter campaign name"></div>
-   <div class="form-group"><label>Advertisement Title</label><input class="field" placeholder="Enter ad title"></div>
-   <div class="form-group"><label>Advertisement Description</label><textarea class="field" placeholder="Write a short description..."></textarea></div>
-   <div class="form-group"><label>Advertisement Link</label><input class="field" placeholder="https://example.com"></div>
-   <div class="form-group"><label>Select Channel</label><select class="field"><option>Choose a channel</option><option>Gaming Myanmar</option><option>Myanmar Daily News</option><option>Tech & Digital</option><option>Movie Updates</option></select></div>
-   <div class="form-group"><label>Campaign Duration</label><select class="field"><option>7 Days</option><option>14 Days</option><option>30 Days</option></select></div>
-   <div class="form-group"><label>Estimated Budget (Ks)</label><input class="field" type="number" placeholder="Enter budget"></div>
-   <p class="form-note">Your campaign will be submitted for review before it becomes active. This preview form does not submit a real campaign.</p>
-   <button class="btn" onclick="toast('Preview only — campaign submission is not connected yet')">Submit Campaign →</button>
-  </div>
- </section>
-
- <!-- CAMPAIGNS -->
- <section class="page" id="campaigns">
-  <h2 class="page-title">My Campaigns</h2><p class="page-sub">Manage and monitor your advertising campaigns.</p>
-  <div class="toolbar"><input class="search" placeholder="Search campaigns..." oninput="filterCards(this.value,'campaignList')"><button class="btn" onclick="go('create')">＋ New Campaign</button></div>
-  <div class="campaign-list" id="campaignList">
-   <div class="card campaign-item"><div class="campaign-symbol">🎮</div><div class="campaign-info"><strong>Gaming Channel Promotion</strong><p>Gaming Myanmar · 7 days</p><div class="progress"><span style="width:75%"></span></div><p>75% campaign progress</p></div><div class="campaign-side"><span class="status active">Active</span><p>6,200 / 8,200 views</p></div></div>
-   <div class="card campaign-item"><div class="campaign-symbol">🌐</div><div class="campaign-info"><strong>Website Traffic Campaign</strong><p>Tech & Digital · 7 days</p><div class="progress"><span style="width:42%"></span></div><p>42% campaign progress</p></div><div class="campaign-side"><span class="status active">Active</span><p>1,700 / 4,100 views</p></div></div>
-   <div class="card campaign-item"><div class="campaign-symbol">📱</div><div class="campaign-info"><strong>App Launch Promotion</strong><p>Myanmar Daily News · 7 days</p><div class="progress"><span style="width:100%"></span></div><p>Campaign completed</p></div><div class="campaign-side"><span class="status paused">Completed</span><p>6,500 views</p></div></div>
-  </div>
- </section>
-
- <!-- WALLET -->
- <section class="page" id="wallet">
-  <h2 class="page-title">My Wallet</h2><p class="page-sub">Manage your balance and earnings.</p>
-  <div class="grid wallet-grid">
-   <div class="wallet-hero"><small>Available Balance</small><h2>12,500 Ks</h2><div class="wallet-buttons"><button class="white" onclick="go('deposit')">＋ Deposit</button><button class="trans" onclick="go('withdraw')">↗ Withdraw</button></div></div>
-   <div class="card"><div class="section-row"><h3>Wallet Summary</h3>💳</div><div class="setting-row"><div><strong>Total Earnings</strong><p>Lifetime income</p></div><b class="positive">35,800 Ks</b></div><div class="setting-row"><div><strong>Total Withdrawn</strong><p>Paid out</p></div><b>23,300 Ks</b></div><div class="setting-row"><div><strong>Pending</strong><p>Processing</p></div><b>0 Ks</b></div></div>
-  </div>
-  <div class="card"><div class="section-row"><h3>Recent Transactions</h3><button class="link-btn" onclick="go('transactions')">View all</button></div><div class="table-wrap"><table><thead><tr><th>DESCRIPTION</th><th>DATE</th><th>TYPE</th><th>AMOUNT</th></tr></thead><tbody><tr><td>Campaign earnings</td><td>21 Dec 2026</td><td>Income</td><td class="positive">+500 Ks</td></tr><tr><td>Wallet deposit</td><td>20 Dec 2026</td><td>Deposit</td><td class="positive">+2,000 Ks</td></tr><tr><td>Withdrawal</td><td>20 Dec 2026</td><td>Withdraw</td><td class="negative">-1,000 Ks</td></tr></tbody></table></div></div>
- </section>
-
- <!-- DEPOSIT -->
- <section class="page" id="deposit">
-  <h2 class="page-title">Deposit Funds</h2><p class="page-sub">Add funds to your EARN HUB wallet.</p>
-  <div class="card form-card">
-   <div class="form-group"><label>Deposit Amount (Ks)</label><input type="number" class="field" placeholder="Enter amount"></div>
-   <div class="form-group"><label>Payment Method</label><select class="field"><option>Select payment method</option><option>KBZPay</option><option>WavePay</option><option>Bank Transfer</option></select></div>
-   <div class="form-group"><label>Transaction ID</label><input class="field" placeholder="Enter transaction reference"></div>
-   <div class="form-group"><label>Payment Screenshot</label><input type="file" class="field" accept="image/*"></div>
-   <p class="form-note">Payment verification and wallet crediting are not connected in this UI preview.</p>
-   <button class="btn" onclick="toast('Preview only — payment is not submitted')">Submit Deposit</button>
-  </div>
- </section>
-
- <!-- WITHDRAW -->
- <section class="page" id="withdraw">
-  <h2 class="page-title">Withdraw Funds</h2><p class="page-sub">Request a payout from your wallet.</p>
-  <div class="card form-card">
-   <div class="wallet-hero" style="min-height:auto;margin-bottom:20px"><small>Available Balance</small><h2 style="margin-bottom:0">12,500 Ks</h2></div>
-   <div class="form-group"><label>Withdrawal Amount (Ks)</label><input type="number" class="field" placeholder="Enter amount"></div>
-   <div class="form-group"><label>Payment Method</label><select class="field"><option>Select method</option><option>KBZPay</option><option>WavePay</option></select></div>
-   <div class="form-group"><label>Account Name</label><input class="field" placeholder="Enter account holder name"></div>
-   <div class="form-group"><label>Phone / Account Number</label><input class="field" placeholder="Enter account number"></div>
-   <p class="form-note">Withdrawal requests are only shown as a preview. No real payment will be made.</p>
-   <button class="btn" onclick="toast('Preview only — withdrawal is not connected')">Request Withdrawal</button>
-  </div>
- </section>
-
- <!-- TRANSACTIONS -->
- <section class="page" id="transactions">
-  <h2 class="page-title">Transactions</h2><p class="page-sub">Your wallet transaction history.</p>
-  <div class="card"><div class="toolbar"><input class="search" placeholder="Search transactions..." oninput="filterTable(this.value)"><select class="field" style="width:130px" onchange="toast('Filter selected')"><option>All Types</option><option>Income</option><option>Deposit</option><option>Withdraw</option></select></div>
-   <div class="table-wrap"><table id="transactionTable"><thead><tr><th>TRANSACTION</th><th>DATE</th><th>TYPE</th><th>STATUS</th><th>AMOUNT</th></tr></thead><tbody>
-   <tr><td><strong>Campaign earnings</strong></td><td>21 Dec 2026</td><td>Income</td><td><span class="status active">Completed</span></td><td class="positive">+500 Ks</td></tr>
-   <tr><td><strong>Wallet deposit</strong></td><td>20 Dec 2026</td><td>Deposit</td><td><span class="status active">Completed</span></td><td class="positive">+2,000 Ks</td></tr>
-   <tr><td><strong>Withdrawal request</strong></td><td>20 Dec 2026</td><td>Withdraw</td><td><span class="status pending">Pending</span></td><td class="negative">-1,000 Ks</td></tr>
-   <tr><td><strong>Campaign earnings</strong></td><td>19 Dec 2026</td><td>Income</td><td><span class="status active">Completed</span></td><td class="positive">+350 Ks</td></tr>
-   <tr><td><strong>Wallet deposit</strong></td><td>18 Dec 2026</td><td>Deposit</td><td><span class="status active">Completed</span></td><td class="positive">+5,000 Ks</td></tr>
-   </tbody></table></div>
-  </div>
- </section>
-
- <!-- NOTIFICATIONS -->
- <section class="page" id="notifications">
-  <h2 class="page-title">Notifications</h2><p class="page-sub">Stay updated with your account activity.</p>
-  <div class="card">
-   <div class="notification"><div class="activity-icon">💰</div><div><h4>New earnings received</h4><p>Your campaign has generated 500 Ks in earnings.</p><time>Today · 10:30 AM</time></div></div>
-   <div class="notification"><div class="activity-icon">📢</div><div><h4>Campaign is active</h4><p>Your Gaming Channel Promotion campaign is running.</p><time>Yesterday</time></div></div>
-   <div class="notification"><div class="activity-icon">💳</div><div><h4>Deposit completed</h4><p>Your 2,000 Ks deposit has been recorded.</p><time>20 Dec 2026</time></div></div>
-   <div class="notification"><div class="activity-icon">👋</div><div><h4>Welcome to EARN HUB</h4><p>Welcome! Explore the platform and discover its features.</p><time>Account activity</time></div></div>
-  </div>
- </section>
-
- <!-- PROFILE -->
- <section class="page" id="profile">
-  <h2 class="page-title">My Profile</h2><p class="page-sub">Manage your personal account information.</p>
-  <div class="card form-card">
-   <div class="profile-head"><div class="profile-avatar">U</div><div><h3>Demo User</h3><p>Member since December 2026</p><span class="status active">Standard Member</span></div></div>
-   <div class="form-group"><label>Full Name</label><input class="field" value="Demo User"></div>
-   <div class="form-group"><label>Username</label><input class="field" value="@demo_user"></div>
-   <div class="form-group"><label>Email Address</label><input class="field" placeholder="Your email address"></div>
-   <div class="form-group"><label>Phone Number</label><input class="field" placeholder="Your phone number"></div>
-   <button class="btn" onclick="toast('Preview only — profile is not saved')">Save Changes</button>
-  </div>
- </section>
-
- <!-- SETTINGS -->
- <section class="page" id="settings">
-  <h2 class="page-title">Settings</h2><p class="page-sub">Customize your account preferences.</p>
-  <div class="card">
-   <div class="setting-row"><div><strong>Push Notifications</strong><p>Receive important updates</p></div><button class="switch on" onclick="this.classList.toggle('on')"></button></div>
-   <div class="setting-row"><div><strong>Email Notifications</strong><p>Receive updates by email</p></div><button class="switch" onclick="this.classList.toggle('on')"></button></div>
-   <div class="setting-row"><div><strong>Campaign Alerts</strong><p>Get campaign activity updates</p></div><button class="switch on" onclick="this.classList.toggle('on')"></button></div>
-   <div class="setting-row"><div><strong>Language</strong><p>Choose your preferred language</p></div><select class="field" style="width:125px"><option>English</option><option>မြန်မာ</option></select></div>
-   <div class="setting-row"><div><strong>Appearance</strong><p>Interface theme</p></div><span class="status active">Light Mode</span></div>
-  </div>
- </section>
-
- <!-- SUPPORT -->
- <section class="page" id="support">
-  <h2 class="page-title">Help & Support</h2><p class="page-sub">How can we help you today?</p>
-  <div class="card form-card">
-   <div style="font-size:35px;margin-bottom:13px">💬</div>
-   <h3 style="font-size:15px">Send us a message</h3>
-   <p class="form-note">Describe your question or issue. Support messaging will be connected later.</p>
-   <div class="form-group"><label>Subject</label><input class="field" placeholder="What do you need help with?"></div>
-   <div class="form-group"><label>Message</label><textarea class="field" placeholder="Write your message..."></textarea></div>
-   <button class="btn" onclick="toast('Preview only — support is not connected')">Send Message</button>
-  </div>
-  <div style="height:20px"></div>
-  <div class="card"><h3 style="font-size:14px;margin-bottom:15px">Frequently Asked Questions</h3>
-   <details style="padding:12px 0;border-bottom:1px solid var(--border);font-size:11px"><summary style="font-weight:700;cursor:pointer">How do I create a campaign?</summary><p class="form-note">Open Create Campaign and fill in your advertisement details.</p></details>
-   <details style="padding:12px 0;border-bottom:1px solid var(--border);font-size:11px"><summary style="font-weight:700;cursor:pointer">How do withdrawals work?</summary><p class="form-note">You can submit a withdrawal request from the Withdraw page. Real payment processing will be added later.</p></details>
-   <details style="padding:12px 0;font-size:11px"><summary style="font-weight:700;cursor:pointer">How can I add funds?</summary><p class="form-note">Use the Deposit page to prepare a deposit request.</p></details>
-  </div>
- </section>
-
- <div class="footer">© 2026 EARN HUB. All rights reserved.</div>
+<div class="layout" id="layout">
+<header class="topbar">
+ <div class="brand-mobile"><div class="brand-mark">E</div>EARN HUB</div>
+ <div class="top-actions">
+  <button class="icon-btn" onclick="go('notifications')" title="အသိပေးချက်များ">♧</button>
+  <button class="icon-btn" onclick="showToast('လက်ရှိတွင် Demo စနစ်သာ အသုံးပြုနိုင်ပါသည်။')" title="အချက်အလက်">ⓘ</button>
+  <button class="profile-mini" onclick="go('profile')"><div class="avatar">👤</div><span>ကျွန်ုပ်၏အကောင့်</span></button>
  </div>
-</main>
+</header>
 
-<!-- MOBILE NAV -->
-<nav class="mobile-nav">
- <button class="active" data-page="home"><span>⌂</span>Home</button>
- <button data-page="channels"><span>▣</span>Channels</button>
- <button data-page="campaigns"><span>◫</span>Campaigns</button>
- <button data-page="wallet"><span>▤</span>Wallet</button>
- <button data-page="profile"><span>◎</span>Profile</button>
-</nav>
+<!-- 1 Dashboard -->
+<section class="page active" id="page-dashboard">
+ <div class="hero">
+  <div class="hero-content">
+   <small>မင်္ဂလာပါ 👋 EARN HUB မှ ကြိုဆိုပါတယ်</small>
+   <h2>အွန်လိုင်းဝင်ငွေရှာဖွေမှုကို<br>ပိုမိုလွယ်ကူစေမယ်။</h2>
+   <p>ကြော်ငြာများ၊ ချန်နယ်များနှင့် သင့်လုပ်ဆောင်မှုများကို တစ်နေရာတည်းမှာ စီမံနိုင်ပါပြီ။</p>
+   <button class="hero-btn" onclick="go('channels')">ချန်နယ်များကို ကြည့်ရန် →</button>
+  </div>
+ </div>
+ <div class="stats-grid">
+  <div class="stat-card"><div class="stat-top"><small>လက်ကျန်ငွေ</small><div class="stat-icon">💰</div></div><h3>12,500 Ks</h3><p>နမူနာစာရင်းသာ ဖြစ်သည်</p></div>
+  <div class="stat-card"><div class="stat-top"><small>စုစုပေါင်းဝင်ငွေ</small><div class="stat-icon">📈</div></div><h3>8,250 Ks</h3><p>နမူနာစာရင်းသာ ဖြစ်သည်</p></div>
+  <div class="stat-card"><div class="stat-top"><small>ပြီးစီးသောအလုပ်</small><div class="stat-icon">✨</div></div><h3>24</h3><p>နမူနာစာရင်းသာ ဖြစ်သည်</p></div>
+  <div class="stat-card"><div class="stat-top"><small>အကောင့်အခြေအနေ</small><div class="stat-icon">🛡️</div></div><h3 style="font-size:19px;color:#35ad88">ပုံမှန်</h3><p>ဒီဇိုင်းစမ်းသပ်ရန်</p></div>
+ </div>
+ <div class="section-head"><h3>အမြန်လုပ်ဆောင်ရန်</h3></div>
+ <div class="panel">
+  <div class="quick-grid">
+   <button class="quick" onclick="go('channels')"><div class="q-icon">📢</div><span>ချန်နယ်များ</span></button>
+   <button class="quick" onclick="go('create')"><div class="q-icon">➕</div><span>ကြော်ငြာဖန်တီး</span></button>
+   <button class="quick" onclick="go('wallet')"><div class="q-icon">👛</div><span>ပိုက်ဆံအိတ်</span></button>
+   <button class="quick" onclick="go('withdraw')"><div class="q-icon">💸</div><span>ငွေထုတ်ရန်</span></button>
+  </div>
+ </div>
+ <div class="grid-2">
+  <div><div class="section-head"><h3>နောက်ဆုံးလုပ်ဆောင်ချက်များ</h3><button class="text-btn" onclick="go('transactions')">အားလုံးကြည့်ရန်</button></div>
+   <div class="panel">
+    <div class="activity"><div class="activity-icon">💰</div><div><b>နမူနာငွေဝင်စာရင်း</b><small>ဒီဇိုင်းစမ်းသပ်ရန်</small></div><strong>+500 Ks</strong></div>
+    <div class="activity"><div class="activity-icon">📢</div><div><b>ကြော်ငြာတင်သွင်းမှု</b><small>ဒီဇိုင်းစမ်းသပ်ရန်</small></div><strong>လုပ်ဆောင်ပြီး</strong></div>
+    <div class="activity"><div class="activity-icon">🎁</div><div><b>ဆုကြေးစာရင်း</b><small>ဒီဇိုင်းစမ်းသပ်ရန်</small></div><strong>+250 Ks</strong></div>
+   </div>
+  </div>
+  <div><div class="section-head"><h3>အသိပေးချက်</h3><button class="text-btn" onclick="go('notifications')">အားလုံး</button></div>
+   <div class="panel"><div class="notification"><div class="n-icon">🎉</div><div><h4>EARN HUB မှ ကြိုဆိုပါတယ်</h4><p>လက်ရှိဝက်ဘ်ဆိုက်သည် ဒီဇိုင်းစမ်းသပ်ရန် နမူနာဗားရှင်းဖြစ်သည်။</p><small>ယခု</small></div></div></div>
+  </div>
+ </div>
+</section>
 
-<!-- MODAL -->
-<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
- <div class="modal">
-  <div class="modal-head"><h3 id="modalTitle">Details</h3><button class="close" onclick="closeModal()">✕</button></div>
-  <div id="modalBody"></div>
+<!-- 2 Channels -->
+<section class="page" id="page-channels">
+ <div class="page-heading"><h1>ချန်နယ်များ 📢</h1><p>ကြော်ငြာတင်နိုင်မည့် ချန်နယ်များကို ရှာဖွေကြည့်ရှုပါ။</p></div>
+ <div class="toolbar"><div class="search"><input id="channelSearch" placeholder="ချန်နယ်အမည်ဖြင့် ရှာရန်..." oninput="filterChannels()"></div><select class="filter" id="channelFilter" onchange="filterChannels()"><option value="all">အားလုံး</option><option value="news">သတင်း</option><option value="entertainment">ဖျော်ဖြေရေး</option><option value="technology">နည်းပညာ</option></select></div>
+ <div class="channel-grid" id="channelGrid">
+  <article class="channel-card" data-category="news" data-name="Myanmar Daily"><div class="channel-top"><div class="channel-avatar">📰</div><div><h4>Myanmar Daily</h4><small>သတင်းချန်နယ်</small></div></div><div class="channel-info"><div><span>အဖွဲ့ဝင်</span><b>12.5K</b></div><div><span>ခန့်မှန်းကြည့်ရှုမှု</span><b>3.2K</b></div></div><button class="secondary-btn full" onclick="channelDetail('Myanmar Daily')">အသေးစိတ်ကြည့်ရန်</button></article>
+  <article class="channel-card" data-category="entertainment" data-name="Fun Myanmar"><div class="channel-top"><div class="channel-avatar">🎬</div><div><h4>Fun Myanmar</h4><small>ဖျော်ဖြေရေးချန်နယ်</small></div></div><div class="channel-info"><div><span>အဖွဲ့ဝင်</span><b>8.7K</b></div><div><span>ခန့်မှန်းကြည့်ရှုမှု</span><b>2.1K</b></div></div><button class="secondary-btn full" onclick="channelDetail('Fun Myanmar')">အသေးစိတ်ကြည့်ရန်</button></article>
+  <article class="channel-card" data-category="technology" data-name="Tech World"><div class="channel-top"><div class="channel-avatar">💻</div><div><h4>Tech World</h4><small>နည်းပညာချန်နယ်</small></div></div><div class="channel-info"><div><span>အဖွဲ့ဝင်</span><b>6.4K</b></div><div><span>ခန့်မှန်းကြည့်ရှုမှု</span><b>1.8K</b></div></div><button class="secondary-btn full" onclick="channelDetail('Tech World')">အသေးစိတ်ကြည့်ရန်</button></article>
+ </div>
+</section>
+
+<!-- 3 Create -->
+<section class="page" id="page-create">
+ <div class="page-heading"><h1>ကြော်ငြာဖန်တီးရန် ✨</h1><p>သင့်ကြော်ငြာအတွက် အချက်အလက်များ ဖြည့်သွင်းပါ။</p></div>
+ <div class="panel">
+  <div class="notice">ဤစာမျက်နှာသည် UI နမူနာသာ ဖြစ်သည်။ ကြော်ငြာကို အမှန်တကယ် တင်သွင်းခြင်း မပြုလုပ်နိုင်သေးပါ။</div>
+  <form onsubmit="demoSubmit(event,'ကြော်ငြာဖန်တီးမှု')">
+   <div class="field"><label>ကြော်ငြာအမည်</label><input required placeholder="ဥပမာ - ကျွန်ုပ်၏ဆိုင် ကြော်ငြာ"></div>
+   <div class="field"><label>ကြော်ငြာအကြောင်းအရာ</label><textarea required placeholder="ကြော်ငြာစာသားကို ရေးပါ..."></textarea></div>
+   <div class="form-grid">
+    <div class="field"><label>ကြော်ငြာအမျိုးအစား</label><select><option>စာသားကြော်ငြာ</option><option>ပုံနှင့်စာသား</option><option>လင့်ခ်ကြော်ငြာ</option></select></div>
+    <div class="field"><label>ကြော်ငြာကာလ</label><select><option>၇ ရက်</option><option>၃ ရက်</option><option>၁၄ ရက်</option></select></div>
+    <div class="field"><label>ဘတ်ဂျက် (Ks)</label><input type="number" min="1000" placeholder="ဥပမာ - 5000" required></div>
+    <div class="field"><label>ကြော်ငြာလင့်ခ်</label><input type="url" placeholder="https://..."></div>
+   </div>
+   <div class="form-actions"><button type="reset" class="secondary-btn">ပြန်ဖျက်ရန်</button><button class="primary-btn">နမူနာတင်သွင်းရန်</button></div>
+  </form>
+ </div>
+</section>
+
+<!-- 4 Campaigns -->
+<section class="page" id="page-campaigns">
+ <div class="page-heading"><h1>ကျွန်ုပ်၏ကြော်ငြာများ 📋</h1><p>သင်ဖန်တီးထားသော ကြော်ငြာစာရင်းများ။</p></div>
+ <div class="panel"><div class="table-wrap"><table><thead><tr><th>ကြော်ငြာအမည်</th><th>ဘတ်ဂျက်</th><th>ကာလ</th><th>အခြေအနေ</th></tr></thead><tbody><tr><td>နမူနာကြော်ငြာ A</td><td>5,000 Ks</td><td>၇ ရက်</td><td><span class="status">နမူနာ</span></td></tr><tr><td>နမူနာကြော်ငြာ B</td><td>3,000 Ks</td><td>၃ ရက်</td><td><span class="status pending">စောင့်ဆိုင်း</span></td></tr></tbody></table></div><div class="notice">အထက်ပါစာရင်းများသည် ဒီဇိုင်းစမ်းသပ်ရန် ထည့်ထားသော နမူနာများသာ ဖြစ်သည်။</div></div>
+</section>
+
+<!-- 5 Wallet -->
+<section class="page" id="page-wallet">
+ <div class="page-heading"><h1>ပိုက်ဆံအိတ် 👛</h1><p>သင့်ငွေစာရင်းနှင့် လက်ကျန်ငွေကို ကြည့်ရှုပါ။</p></div>
+ <div class="wallet-hero"><small>နမူနာလက်ကျန်ငွေ</small><h2>12,500 Ks</h2><div class="wallet-actions"><button class="light" onclick="go('deposit')">ငွေဖြည့်ရန် ＋</button><button class="ghost" onclick="go('withdraw')">ငွေထုတ်ရန် →</button></div></div>
+ <div class="stats-grid"><div class="stat-card"><small>စုစုပေါင်းငွေဖြည့်</small><h3>15,000 Ks</h3><p>နမူနာ</p></div><div class="stat-card"><small>စုစုပေါင်းငွေထုတ်</small><h3>2,500 Ks</h3><p>နမူနာ</p></div></div>
+ <div class="notice">ဤလက်ကျန်ငွေသည် အမှန်တကယ်ငွေမဟုတ်ပါ။ UI ဒီဇိုင်းအတွက်သာ ပြသထားခြင်း ဖြစ်သည်။</div>
+</section>
+
+<!-- 6 Deposit -->
+<section class="page" id="page-deposit">
+ <div class="page-heading"><h1>ငွေဖြည့်ရန် 💳</h1><p>ငွေဖြည့်သွင်းမှုအတွက် နမူနာဖောင်။</p></div>
+ <div class="panel"><div class="notice">ငွေပေးချေမှုစနစ် မချိတ်ဆက်ရသေးပါ။ ဤဖောင်ကို စမ်းသပ်ရန်သာ အသုံးပြုပါ။</div>
+ <form onsubmit="demoSubmit(event,'ငွေဖြည့်တောင်းဆိုမှု')">
+  <div class="field"><label>ငွေပေးချေမှုနည်းလမ်း</label><select required><option value="">ရွေးချယ်ပါ</option><option>KBZPay</option><option>WavePay</option></select></div>
+  <div class="field"><label>ငွေပမာဏ (Ks)</label><input type="number" min="1000" required placeholder="ငွေပမာဏ ထည့်ပါ"></div>
+  <div class="field"><label>ငွေလွှဲပြေစာအမှတ်</label><input placeholder="ပြေစာအမှတ် ထည့်ပါ"></div>
+  <div class="field"><label>မှတ်ချက်</label><textarea placeholder="လိုအပ်ပါက ရေးသားပါ"></textarea></div>
+  <button class="primary-btn full">နမူနာတင်သွင်းရန်</button>
+ </form></div>
+</section>
+
+<!-- 7 Withdraw -->
+<section class="page" id="page-withdraw">
+ <div class="page-heading"><h1>ငွေထုတ်ရန် 💸</h1><p>ငွေထုတ်ယူရန် အချက်အလက်များ ဖြည့်ပါ။</p></div>
+ <div class="panel"><div class="amount-box"><small>နမူနာလက်ကျန်ငွေ</small><h2>12,500 Ks</h2></div>
+ <div class="notice">ငွေထုတ်စနစ်ကို မချိတ်ဆက်ရသေးပါ။ ငွေအမှန်တကယ် ပေးပို့ခြင်း မရှိပါ။</div>
+ <form onsubmit="demoSubmit(event,'ငွေထုတ်တောင်းဆိုမှု')">
+  <div class="field"><label>ငွေထုတ်နည်းလမ်း</label><select required><option value="">ရွေးချယ်ပါ</option><option>KBZPay</option><option>WavePay</option></select></div>
+  <div class="field"><label>အကောင့်ဖုန်းနံပါတ်</label><input type="tel" required placeholder="09xxxxxxxxx"></div>
+  <div class="field"><label>ငွေထုတ်ပမာဏ (Ks)</label><input type="number" min="500" required placeholder="အနည်းဆုံး 500 Ks"></div>
+  <button class="primary-btn full">နမူနာတင်သွင်းရန်</button>
+ </form></div>
+</section>
+
+<!-- 8 Transactions -->
+<section class="page" id="page-transactions">
+ <div class="page-heading"><h1>ငွေစာရင်း 📊</h1><p>ငွေဝင်၊ ငွေထွက် လုပ်ဆောင်မှုများကို ကြည့်ရှုပါ။</p></div>
+ <div class="panel"><div class="table-wrap"><table><thead><tr><th>အမျိုးအစား</th><th>ရက်စွဲ</th><th>ပမာဏ</th><th>အခြေအနေ</th></tr></thead><tbody><tr><td>ငွေဖြည့်</td><td>နမူနာရက်စွဲ</td><td>+5,000 Ks</td><td><span class="status">နမူနာ</span></td></tr><tr><td>ငွေထုတ်</td><td>နမူနာရက်စွဲ</td><td>-2,500 Ks</td><td><span class="status">နမူနာ</span></td></tr><tr><td>ဆုကြေး</td><td>နမူနာရက်စွဲ</td><td>+250 Ks</td><td><span class="status">နမူနာ</span></td></tr></tbody></table></div></div>
+</section>
+
+<!-- 9 Notifications -->
+<section class="page" id="page-notifications">
+ <div class="page-heading"><h1>အသိပေးချက်များ 🔔</h1><p>သင့်အကောင့်နှင့် ပတ်သက်သော အသိပေးချက်များ။</p></div>
+ <div class="panel">
+  <div class="notification"><div class="n-icon">🎉</div><div><h4>EARN HUB မှ ကြိုဆိုပါတယ်။</h4><p>သင့်အတွက် ဝက်ဘ်ဆိုက်ဒီဇိုင်းကို ပြင်ဆင်နေပါသည်။</p><small>ယခု</small></div></div>
+  <div class="notification"><div class="n-icon">🔧</div><div><h4>စနစ်ပြုပြင်နေဆဲ</h4><p>ငွေပေးချေမှုနှင့် Telegram ချိတ်ဆက်မှုများကို နောက်ပိုင်းတွင် ထည့်သွင်းပါမည်။</p><small>နမူနာအသိပေးချက်</small></div></div>
+ </div>
+</section>
+
+<!-- 10 Profile -->
+<section class="page" id="page-profile">
+ <div class="page-heading"><h1>ကိုယ်ရေးအချက်အလက် 👤</h1><p>သင့်အကောင့်အချက်အလက်များ။</p></div>
+ <div class="panel">
+  <div style="display:flex;align-items:center;gap:15px;margin-bottom:24px"><div class="avatar" style="width:65px;height:65px;font-size:28px">👤</div><div><h3 style="font-size:17px">အသုံးပြုသူ</h3><small style="color:var(--muted)">နမူနာအကောင့်</small></div></div>
+  <form onsubmit="demoSubmit(event,'ကိုယ်ရေးအချက်အလက်ပြင်ဆင်မှု')">
+   <div class="field"><label>အမည်</label><input value="အသုံးပြုသူ"></div>
+   <div class="field"><label>Telegram Username</label><input placeholder="@username"></div>
+   <div class="field"><label>ဖုန်းနံပါတ်</label><input placeholder="09xxxxxxxxx"></div>
+   <button class="primary-btn">နမူနာသိမ်းဆည်းရန်</button>
+  </form>
+ </div>
+</section>
+
+<!-- 11 Settings -->
+<section class="page" id="page-settings">
+ <div class="page-heading"><h1>ဆက်တင်များ ⚙️</h1><p>သင့်ဝက်ဘ်ဆိုက်အသုံးပြုမှုကို စိတ်ကြိုက်ပြင်ဆင်ပါ။</p></div>
+ <div class="panel">
+  <div class="setting-row"><div><b>အသံအသိပေးချက်</b><small>အသိပေးချက်အသံကို ဖွင့်/ပိတ်ရန်</small></div><button class="switch on" onclick="toggleSwitch(this)"></button></div>
+  <div class="setting-row"><div><b>လှုပ်ရှားမှုအကျိုးသက်ရောက်မှု</b><small>စာမျက်နှာ Animation များ</small></div><button class="switch on" onclick="toggleSwitch(this)"></button></div>
+  <div class="setting-row"><div><b>အလင်းရောင်ပုံစံ</b><small>လက်ရှိအသုံးပြုနေသော Theme</small></div><span class="status">အဖြူ + အပြာ</span></div>
+  <div class="setting-row"><div><b>အကောင့်လုံခြုံရေး</b><small>လုံခြုံရေးအချက်အလက်များ</small></div><button class="secondary-btn" onclick="showToast('လုံခြုံရေးစနစ်ကို နောက်ပိုင်းတွင် ထည့်သွင်းပါမည်။')">ကြည့်ရန်</button></div>
+ </div>
+</section>
+
+<!-- 12 Help -->
+<section class="page" id="page-help">
+ <div class="page-heading"><h1>အကူအညီနှင့် ပံ့ပိုးမှု 💬</h1><p>အသုံးပြုရာတွင် အခက်အခဲရှိပါက အောက်ပါအချက်များကို ကြည့်ပါ။</p></div>
+ <div class="panel">
+  <div class="help-item"><b>၁။ EARN HUB ဆိုတာ ဘာလဲ။</b><p>ကြော်ငြာရှင်များနှင့် Telegram ချန်နယ်များကို ချိတ်ဆက်ပေးရန် ရည်ရွယ်ထားသော ပလက်ဖောင်းဖြစ်သည်။</p></div>
+  <div class="help-item"><b>၂။ ငွေထုတ်လို့ ရပြီလား။</b><p>လက်ရှိ UI နမူနာဗားရှင်းတွင် ငွေထုတ်စနစ် မပါဝင်သေးပါ။</p></div>
+  <div class="help-item"><b>၃။ ကြော်ငြာကို အမှန်တကယ် တင်လို့ရပြီလား။</b><p>မရသေးပါ။ Backend နှင့် Telegram Bot ချိတ်ဆက်ပြီးမှ အသုံးပြုနိုင်မည်ဖြစ်သည်။</p></div>
+  <div class="help-item"><b>၄။ အကူအညီရယူရန်</b><p>ဆက်သွယ်ရန်စနစ်ကို နောက်ပိုင်းတွင် ထည့်သွင်းပါမည်။</p></div>
+ </div>
+</section>
+
+<div class="footer-note">EARN HUB © 2026 · ဒီဇိုင်းစမ်းသပ်ရန် နမူနာဗားရှင်း</div>
+</div>
+
+<nav class="mobile-nav" id="mobileNav"></nav>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+ <div class="modal" onclick="event.stopPropagation()">
+  <h3 id="modalTitle">အသေးစိတ်</h3>
+  <p id="modalText"></p>
+  <div class="modal-actions"><button class="secondary-btn" onclick="closeModal()">ပိတ်ရန်</button><button class="primary-btn" onclick="closeModal()">နားလည်ပါပြီ</button></div>
  </div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-const titles={
- home:"Dashboard",channels:"Browse Channels",create:"Create Campaign",
- campaigns:"My Campaigns",wallet:"My Wallet",deposit:"Deposit Funds",
- withdraw:"Withdraw Funds",transactions:"Transactions",
- notifications:"Notifications",profile:"My Profile",
- settings:"Settings",support:"Help & Support"
+const pages=[
+ ['dashboard','ပင်မစာမျက်နှာ','⌂'],
+ ['channels','ချန်နယ်များ','▤'],
+ ['create','ကြော်ငြာဖန်တီးရန်','＋'],
+ ['campaigns','ကျွန်ုပ်၏ကြော်ငြာများ','▣'],
+ ['wallet','ပိုက်ဆံအိတ်','◈'],
+ ['deposit','ငွေဖြည့်ရန်','↙'],
+ ['withdraw','ငွေထုတ်ရန်','↗'],
+ ['transactions','ငွေစာရင်း','☷'],
+ ['notifications','အသိပေးချက်များ','♧'],
+ ['profile','ကိုယ်ရေးအချက်အလက်','♙'],
+ ['settings','ဆက်တင်များ','⚙'],
+ ['help','အကူအညီ','?']
+];
+
+const iconPaths={
+ dashboard:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ channels:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h10M7 12h10M7 16h6"/>',
+ create:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ campaigns:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/>',
+ wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 9h18M16 14h2"/>',
+ deposit:'<path d="M12 19V5m-6 6 6-6 6 6"/>',
+ withdraw:'<path d="M12 5v14m-6-6 6 6 6-6"/>',
+ transactions:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ notifications:'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+ profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.4-2.4L7.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2z"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.4 1.6c-1.1 1.1-1.9 1.4-1.9 3M12 17h.01"/>'
 };
 
-function go(id){
- const page=document.getElementById(id);
- if(!page)return;
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- page.classList.add("active");
- document.querySelectorAll("[data-page]").forEach(b=>{
-  b.classList.toggle("active",b.dataset.page===id);
- });
- document.getElementById("topTitle").textContent=titles[id]||"EARN HUB";
- window.scrollTo({top:0,behavior:"smooth"});
- history.replaceState(null,"","#"+id);
+function navButton(p,mobile=false){
+ const [id,label]=p;
+ const icon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${iconPaths[id]}</svg>`;
+ return `<button class="nav-btn ${mobile?'mobile-link':''}" data-page="${id}" onclick="go('${id}')" aria-label="${label}">${icon}<span class="tip">${label}</span></button>`;
 }
-document.querySelectorAll("[data-page]").forEach(btn=>{
- btn.addEventListener("click",()=>go(btn.dataset.page));
-});
-const initial=location.hash.replace("#","");
-if(titles[initial])go(initial);
+document.getElementById('desktopNav').innerHTML=pages.map(p=>navButton(p)).join('');
+const mobilePages=['dashboard','channels','create','wallet','profile'];
+document.getElementById('mobileNav').innerHTML=mobilePages.map(id=>navButton(pages.find(p=>p[0]===id),true)).join('');
 
-let toastTimer;
-function toast(message){
- const el=document.getElementById("toast");
- el.textContent=message;
- el.classList.add("show");
- clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>el.classList.remove("show"),2600);
+function go(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ const target=document.getElementById('page-'+id);
+ if(!target)return;
+ target.classList.add('active');
+ document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ window.scrollTo({top:0,behavior:'smooth'});
 }
-function openModal(title,html){
- document.getElementById("modalTitle").textContent=title;
- document.getElementById("modalBody").innerHTML=html;
- document.getElementById("modalBackdrop").classList.add("show");
-}
-function closeModal(){
- document.getElementById("modalBackdrop").classList.remove("show");
-}
-function channelInfo(name,members,views,price){
- openModal("Channel Details",`
-  <div style="text-align:center;padding:10px 0 18px">
-   <div style="font-size:35px">📡</div>
-   <h3 style="font-size:16px;margin:10px">${name}</h3>
-   <span class="status active">Available for advertising</span>
-  </div>
-  <div class="setting-row"><strong>Members</strong><b>${members}</b></div>
-  <div class="setting-row"><strong>Average Views</strong><b>${views}</b></div>
-  <div class="setting-row"><strong>Placement Price</strong><b>${price} Ks</b></div>
-  <p class="form-note">This is sample channel information for the design preview.</p>
-  <button class="btn" style="width:100%" onclick="closeModal();go('create')">Create Campaign →</button>
- `);
-}
-function filterCards(value,containerId){
- const root=document.getElementById(containerId);
- if(!root)return;
- const term=value.toLowerCase();
- [...root.children].forEach(item=>{
-  item.style.display=item.innerText.toLowerCase().includes(term)?"":"none";
- });
-}
-function filterTable(value){
- const rows=document.querySelectorAll("#transactionTable tbody tr");
- rows.forEach(row=>{
-  row.style.display=row.innerText.toLowerCase().includes(value.toLowerCase())?"":"none";
- });
-}
-document.addEventListener("keydown",e=>{
- if(e.key==="Escape")closeModal();
+document.getElementById('navToggle').addEventListener('click',()=>{
+ const side=document.getElementById('sidebar');
+ const mobile=document.getElementById('mobileNav');
+ if(window.innerWidth<=700){
+  mobile.classList.toggle('hidden');
+ }else{
+  side.classList.toggle('hidden');
+  document.getElementById('layout').classList.toggle('nav-hidden');
+ }
 });
+function showToast(message){
+ const el=document.getElementById('toast');
+ el.textContent=message;el.classList.add('show');
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
+function openModal(title,text){
+ document.getElementById('modalTitle').textContent=title;
+ document.getElementById('modalText').textContent=text;
+ document.getElementById('modalBackdrop').classList.add('show');
+}
+function closeModal(e){
+ if(e && e.target!==document.getElementById('modalBackdrop'))return;
+ document.getElementById('modalBackdrop').classList.remove('show');
+}
+function channelDetail(name){
+ openModal(name,'ဤချန်နယ်သည် UI စမ်းသပ်ရန် ထည့်ထားသော နမူနာဖြစ်သည်။ လက်ရှိတွင် အမှန်တကယ် ကြော်ငြာတင်ခြင်း မပြုလုပ်နိုင်သေးပါ။');
+}
+function demoSubmit(e,name){
+ e.preventDefault();
+ openModal('နမူနာလုပ်ဆောင်ချက်',name+' ကို စမ်းသပ်ရန်သာ လုပ်ဆောင်ထားပါသည်။ အချက်အလက်များကို Server သို့ ပေးပို့ခြင်း၊ ငွေလွှဲခြင်း မရှိပါ။');
+ e.target.reset();
+}
+function toggleSwitch(btn){btn.classList.toggle('on')}
+function filterChannels(){
+ const q=document.getElementById('channelSearch').value.toLowerCase();
+ const cat=document.getElementById('channelFilter').value;
+ document.querySelectorAll('.channel-card').forEach(card=>{
+  const matchName=card.dataset.name.toLowerCase().includes(q);
+  const matchCat=cat==='all'||card.dataset.category===cat;
+  card.style.display=matchName&&matchCat?'':'none';
+ });
+}
 </script>
 </body>
 </html>

@@ -1,0 +1,14 @@
+
+{
+  "name": "earn-hub-backend",
+  "version": "1.0.0",
+  "description": "EARN HUB Telegram Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "node-telegram-bot-api": "^0.66.0"
+  }
+}

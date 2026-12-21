@@ -6,23 +6,24 @@ const fs = require("fs");
 const path = require("path");
 
 const app = express();
-
 const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const BOT_USERNAME = (process.env.BOT_USERNAME || "EnergysServicesBot").replace("@", "");
 const SESSION_SECRET = process.env.SESSION_SECRET;
 
 if (!BOT_TOKEN || !SESSION_SECRET) {
-  console.error("BOT_TOKEN or SESSION_SECRET is missing!");
+  console.error("Missing BOT_TOKEN or SESSION_SECRET");
   process.exit(1);
 }
 
 const bot = new TelegramBot(BOT_TOKEN, { polling: true });
 
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
+
+// Serve website files
 app.use(express.static(__dirname));
 
-const DATA_FILE = path.join(__dirname, "data.json");
+const DB_PATH = path.join(__dirname, "data.json");
 
 let db = {
   users: {},
@@ -30,21 +31,20 @@ let db = {
   connections: []
 };
 
-if (fs.existsSync(DATA_FILE)) {
-  try {
-    db = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
-  } catch (error) {
-    console.error("Database loading error:", error);
+try {
+  if (fs.existsSync(DB_PATH)) {
+    db = JSON.parse(fs.readFileSync(DB_PATH, "utf8"));
   }
+} catch (e) {
+  console.error("Database error:", e.message);
 }
 
 function saveDB() {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2));
+  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
 }
 
 function sign(value) {
-  return crypto
-    .createHmac("sha256", SESSION_SECRET)
+  return crypto.createHmac("sha256", SESSION_SECRET)
     .update(value)
     .digest("hex");
 }
@@ -56,14 +56,12 @@ function createSession(user) {
 
 function getSession(req) {
   const token = req.headers.authorization?.replace("Bearer ", "");
-
   if (!token) return null;
 
   const parts = token.split(".");
   if (parts.length !== 2) return null;
 
   const [payload, signature] = parts;
-
   const expected = sign(payload);
 
   const a = Buffer.from(signature);
@@ -74,9 +72,7 @@ function getSession(req) {
   }
 
   try {
-    return JSON.parse(
-      Buffer.from(payload, "base64url").toString("utf8")
-    );
+    return JSON.parse(Buffer.from(payload, "base64url").toString());
   } catch {
     return null;
   }
@@ -88,7 +84,7 @@ function auth(req, res, next) {
   if (!user) {
     return res.status(401).json({
       success: false,
-      message: "Please login with Telegram."
+      message: "Telegram login required"
     });
   }
 
@@ -97,73 +93,67 @@ function auth(req, res, next) {
 }
 
 function verifyTelegramLogin(data) {
-  const receivedHash = data.hash;
+  if (!data || !data.hash || !data.id || !data.auth_date) return false;
 
-  if (!receivedHash || !data.id || !data.auth_date) {
+  if (Math.abs(Date.now() / 1000 - Number(data.auth_date)) > 86400) {
     return false;
   }
 
-  const authDate = Number(data.auth_date);
-
-  if (
-    !Number.isFinite(authDate) ||
-    Math.abs(Date.now() / 1000 - authDate) > 86400
-  ) {
-    return false;
-  }
-
-  const checkData = Object.keys(data)
-    .filter(key => key !== "hash" && data[key] !== undefined)
+  const checkString = Object.keys(data)
+    .filter(key => key !== "hash")
     .sort()
     .map(key => `${key}=${data[key]}`)
     .join("\n");
 
-  const secretKey = crypto
-    .createHash("sha256")
+  const secretKey = crypto.createHash("sha256")
     .update(BOT_TOKEN)
     .digest();
 
-  const calculatedHash = crypto
-    .createHmac("sha256", secretKey)
-    .update(checkData)
+  const calculated = crypto.createHmac("sha256", secretKey)
+    .update(checkString)
     .digest("hex");
 
-  const a = Buffer.from(receivedHash, "hex");
-  const b = Buffer.from(calculatedHash, "hex");
+  const a = Buffer.from(data.hash, "hex");
+  const b = Buffer.from(calculated, "hex");
 
-  return a.length === b.length &&
-    crypto.timingSafeEqual(a, b);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-// Website
+// Main website route
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+  const file = path.join(__dirname, "index.html");
+
+  if (!fs.existsSync(file)) {
+    return res.status(404).send(
+      "index.html not found. Place index.html beside server.js."
+    );
+  }
+
+  res.sendFile(file);
 });
 
-// Health check
+// Health
 app.get("/api/health", (req, res) => {
   res.json({
-    success: true,
-    status: "EARN HUB Backend is running",
-    bot: BOT_USERNAME
+    status: "online",
+    service: "EARN HUB Backend",
+    bot: "running"
   });
 });
 
-// Website configuration
+// Configuration
 app.get("/api/config", (req, res) => {
-  res.json({
-    botUsername: BOT_USERNAME
-  });
+  res.json({ botUsername: BOT_USERNAME });
 });
 
-// Telegram Login
+// Telegram login
 app.post("/api/auth/telegram", (req, res) => {
   const data = req.body;
 
   if (!verifyTelegramLogin(data)) {
     return res.status(401).json({
       success: false,
-      message: "Telegram authentication failed."
+      message: "Telegram authentication failed"
     });
   }
 
@@ -178,37 +168,30 @@ app.post("/api/auth/telegram", (req, res) => {
   db.users[user.id] = user;
   saveDB();
 
-  const session = createSession(user);
-
   res.json({
     success: true,
     user,
-    session
+    session: createSession(user)
   });
 });
 
 // Current user
 app.get("/api/me", auth, (req, res) => {
-  res.json({
-    success: true,
-    user: req.user
-  });
+  res.json({ success: true, user: req.user });
 });
 
-// Generate channel/group connection code
+// Generate connection code
 app.post("/api/connections/code", auth, (req, res) => {
   const type = req.body.type;
 
   if (!["channel", "group"].includes(type)) {
     return res.status(400).json({
       success: false,
-      message: "Invalid connection type."
+      message: "Invalid type"
     });
   }
 
-  const code = crypto.randomBytes(4)
-    .toString("hex")
-    .toUpperCase();
+  const code = crypto.randomBytes(4).toString("hex").toUpperCase();
 
   db.pending[code] = {
     ownerId: String(req.user.id),
@@ -226,53 +209,36 @@ app.post("/api/connections/code", auth, (req, res) => {
   });
 });
 
-// Connected channels and groups
+// List connections
 app.get("/api/connections", auth, (req, res) => {
-  const connections = db.connections.filter(
-    item => item.ownerId === String(req.user.id)
-  );
-
   res.json({
     success: true,
-    connections
+    connections: db.connections.filter(
+      item => item.ownerId === String(req.user.id)
+    )
   });
 });
 
-// Verify and save Telegram chat
+// Connect Telegram chat
 async function connectChat(chat, code, senderId = null) {
   const pending = db.pending[code];
 
-  if (!pending) {
-    return {
-      success: false,
-      message: "Invalid or expired connection code."
-    };
-  }
+  if (!pending) return "Invalid connection code.";
 
   if (Date.now() - pending.createdAt > 15 * 60 * 1000) {
     delete db.pending[code];
     saveDB();
-
-    return {
-      success: false,
-      message: "Connection code expired."
-    };
+    return "Connection code expired.";
   }
 
   if (senderId && String(senderId) !== pending.ownerId) {
-    return {
-      success: false,
-      message: "Only the account that generated this code can connect."
-    };
+    return "Only the account that generated this code can connect.";
   }
 
-  const actualType = chat.type === "channel" ? "channel" : "group";
+  const type = chat.type === "channel" ? "channel" : "group";
 
-  if (pending.type !== actualType) {
-    return {
-      success: false,
-      message: "Wrong chat type for this connection code."
-    };
+  if (type !== pending.type) {
+    return "Wrong channel/group type.";
   }
 
   try {
@@ -280,107 +246,92 @@ async function connectChat(chat, code, senderId = null) {
     const botMember = await bot.getChatMember(chat.id, bot.botInfo.id);
 
     if (!["creator", "administrator"].includes(owner.status)) {
-      return {
-        success: false,
-        message: "You must be a channel/group administrator."
-      };
+      return "You must be an administrator of this chat.";
     }
 
-    if (!["administrator", "creator"].includes(botMember.status)) {
-      return {
-        success: false,
-        message: "Please add EARN HUB Bot as an administrator first."
-      };
+    if (!["creator", "administrator"].includes(botMember.status)) {
+      return "Please add EARN HUB Bot as administrator.";
     }
 
     const connection = {
       id: String(chat.id),
       ownerId: pending.ownerId,
       title: chat.title || "Telegram Chat",
-      type: actualType,
+      type,
       username: chat.username || "",
-      connectedAt: new Date().toISOString(),
-      status: "Active"
+      status: "Active",
+      connectedAt: new Date().toISOString()
     };
 
-    const existingIndex = db.connections.findIndex(
+    const index = db.connections.findIndex(
       item => item.id === connection.id
     );
 
-    if (existingIndex >= 0) {
-      db.connections[existingIndex] = connection;
-    } else {
-      db.connections.push(connection);
-    }
+    if (index >= 0) db.connections[index] = connection;
+    else db.connections.push(connection);
 
     delete db.pending[code];
     saveDB();
 
-    return {
-      success: true,
-      message: "EARN HUB connection successful!"
-    };
+    return "✅ EARN HUB connected successfully!";
 
   } catch (error) {
-    console.error("Chat verification error:", error.message);
-
-    return {
-      success: false,
-      message: "Could not verify chat. Check bot admin permissions."
-    };
+    console.error(error.message);
+    return "Unable to verify chat. Check bot permissions.";
   }
 }
 
-// Group connection command
+// Group connection
 bot.on("message", async message => {
   if (!message.text || !message.chat) return;
 
-  const match = message.text.trim().match(/^\/connect(?:@\w+)?\s+([A-F0-9]{8})$/i);
+  const match = message.text.trim().match(
+    /^\/connect(?:@\w+)?\s+([A-F0-9]{8})$/i
+  );
 
   if (!match) return;
-
-  const code = match[1].toUpperCase();
 
   const result = await connectChat(
     message.chat,
-    code,
+    match[1].toUpperCase(),
     message.from?.id
   );
 
-  bot.sendMessage(message.chat.id, result.message);
+  bot.sendMessage(message.chat.id, result);
 });
 
-// Channel connection command
+// Channel connection
 bot.on("channel_post", async message => {
   if (!message.text || !message.chat) return;
 
-  const match = message.text.trim().match(/^\/connect(?:@\w+)?\s+([A-F0-9]{8})$/i);
+  const match = message.text.trim().match(
+    /^\/connect(?:@\w+)?\s+([A-F0-9]{8})$/i
+  );
 
   if (!match) return;
 
-  const code = match[1].toUpperCase();
+  const result = await connectChat(
+    message.chat,
+    match[1].toUpperCase()
+  );
 
-  const result = await connectChat(message.chat, code);
-
-  bot.sendMessage(message.chat.id, result.message);
+  bot.sendMessage(message.chat.id, result);
 });
 
-// Ads status - not activated yet
+// Advertising status
 app.get("/api/ads/status", auth, (req, res) => {
   res.json({
     success: true,
     enabled: false,
-    message: "Advertising campaigns are not activated yet."
+    message: "Advertising system is not activated yet."
   });
 });
 
-// Error handler
-app.use((err, req, res, next) => {
-  console.error(err);
-
-  res.status(500).json({
+// 404
+app.use((req, res) => {
+  res.status(404).json({
     success: false,
-    message: "Internal server error."
+    message: "API route not found"
   });
 });
 
@@ -391,12 +342,10 @@ bot.on("polling_error", error => {
 bot.getMe()
   .then(info => {
     bot.botInfo = info;
-    console.log("Telegram Bot connected:", info.username);
+    console.log("Bot connected:", info.username);
   })
-  .catch(error => {
-    console.error("Bot connection failed:", error.message);
-  });
+  .catch(error => console.error(error.message));
 
 app.listen(PORT, () => {
-  console.log(`EARN HUB Backend running on port ${PORT}`);
+  console.log("EARN HUB running on port " + PORT);
 });

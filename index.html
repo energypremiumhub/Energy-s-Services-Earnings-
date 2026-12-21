@@ -5,499 +5,863 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EARN HUB by Energy</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@latest"></script>
 
 <style>
-:root{
---blue:#2878ff;--purple:#8055f6;--teal:#13b9ad;
---bg:#f5f7fc;--text:#202b42;--muted:#8993a7;
---border:#edf0f7;--shadow:0 12px 35px rgba(40,65,120,.07)
+:root {
+  --blue:#2878ff;
+  --purple:#8055f6;
+  --teal:#12b8a6;
+  --dark:#18243a;
+  --muted:#7b879c;
+  --line:#e8edf5;
+  --bg:#f5f8ff;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-button{font:inherit;cursor:pointer}
-.app{display:flex;min-height:100vh}
-.sidebar{
-width:255px;background:#ffffffed;backdrop-filter:blur(18px);
-border-right:1px solid var(--border);padding:25px 17px;
-position:fixed;inset:0 auto 0 0;z-index:20;
-display:flex;flex-direction:column;transition:.3s
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--dark);
+  font-family:Arial,sans-serif;
 }
-.brand{display:flex;align-items:center;gap:12px;padding:4px 10px 32px}
-.brand-logo{
-width:43px;height:43px;border-radius:14px;display:grid;place-items:center;
-color:white;background:linear-gradient(135deg,var(--blue),var(--purple));
-box-shadow:0 7px 18px #2878ff40
+
+button {font-family:inherit;cursor:pointer}
+
+.header {
+  height:70px;
+  background:rgba(255,255,255,.94);
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 24px;
+  position:sticky;
+  top:0;
+  z-index:10;
 }
-.brand-name{font-size:16px;font-weight:800;letter-spacing:-.5px}
-.brand-sub{font-size:10px;color:var(--muted);margin-top:4px}
-.nav-label{font-size:10px;font-weight:800;color:#a6afbf;padding:10px 12px;letter-spacing:1.2px}
-.nav-btn{
-display:flex;align-items:center;gap:13px;width:100%;border:0;
-background:transparent;padding:13px 14px;border-radius:13px;
-color:#78849b;font-size:13px;font-weight:600;text-align:left;margin:3px 0;transition:.2s
+
+.logo {
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:-1px;
 }
-.nav-btn svg{width:18px;height:18px}
-.nav-btn:hover{background:#f3f6ff;color:var(--blue);transform:translateX(2px)}
-.nav-btn.active{background:linear-gradient(110deg,#eaf2ff,#f1edff);color:var(--blue);box-shadow:inset 3px 0 var(--blue)}
-.sidebar-bottom{margin-top:auto}
-.help-card{padding:16px;border-radius:17px;background:linear-gradient(135deg,#edf4ff,#f4efff);margin:15px 2px 12px}
-.help-card strong{font-size:12px}
-.help-card p{font-size:10px;color:#7f8ba2;line-height:1.6;margin:7px 0 12px}
-.help-card button{background:linear-gradient(100deg,var(--blue),var(--purple));border:0;color:white;padding:9px 12px;border-radius:9px;font-size:10px;font-weight:700}
-.profile{display:flex;align-items:center;gap:10px;padding:12px 9px;border-top:1px solid var(--border)}
-.avatar{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:white;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--purple))}
-.profile strong{font-size:11px}
-.profile small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
-.main{margin-left:255px;width:calc(100% - 255px);padding:25px 32px 45px}
-.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
-.top-left{display:flex;align-items:center;gap:12px}
-.menu-btn{display:none;border:1px solid var(--border);background:white;width:40px;height:40px;border-radius:12px}
-.page-title{font-size:22px;font-weight:800;letter-spacing:-.7px}
-.page-subtitle{font-size:11px;color:var(--muted);margin-top:6px}
-.top-actions{display:flex;gap:10px;align-items:center}
-.icon-btn{width:39px;height:39px;border:1px solid var(--border);background:white;border-radius:12px;color:#71809a;display:grid;place-items:center}
-.status-pill{display:flex;align-items:center;gap:7px;background:white;padding:10px 13px;border-radius:12px;border:1px solid var(--border);font-size:10px;font-weight:700;color:#71809a}
-.dot{width:7px;height:7px;border-radius:50%;background:#f0ad42}
-.page{display:none;animation:fade .35s ease}
-.page.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.hero{padding:27px 29px;border-radius:22px;color:white;background:linear-gradient(115deg,#2878ff,#655df3 65%,#8756ef);box-shadow:0 15px 35px #5679ed35;position:relative;overflow:hidden;margin-bottom:23px}
-.hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%;width:230px;height:230px;right:5%;top:-125px}
-.hero:after{width:170px;height:170px;right:22%;top:70px}
-.hero-content{position:relative;z-index:1;max-width:600px}
-.hero h2{font-size:23px;font-weight:800;line-height:1.4}
-.hero p{font-size:11px;line-height:1.8;color:#e8edff;margin-top:8px;max-width:470px}
-.hero button{margin-top:18px;border:0;background:white;color:var(--blue);padding:11px 16px;border-radius:11px;font-size:11px;font-weight:800}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:23px}
-.stat-card,.panel,.connect-card{background:white;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
-.stat-card{padding:18px}
-.stat-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
-.stat-icon svg{width:18px}
-.blue{background:#eaf2ff;color:#2878ff}
-.purple{background:#f0ebff;color:#8055f6}
-.teal{background:#e6faf6;color:#13a995}
-.orange{background:#fff3e6;color:#e99a39}
-.stat-number{font-size:23px;font-weight:800;margin-top:17px}
-.stat-label{font-size:10px;color:var(--muted);margin-top:5px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:23px 0 13px}
-.section-head h3{font-size:14px;font-weight:800}
-.section-head p{font-size:10px;color:var(--muted);margin-top:5px}
-.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.quick-card{padding:19px;background:white;border:1px solid var(--border);border-radius:17px;box-shadow:var(--shadow);cursor:pointer;transition:.25s}
-.quick-card:hover{transform:translateY(-4px);box-shadow:0 15px 35px #5279d51c}
-.quick-card .stat-icon{margin-bottom:14px}
-.quick-card h4{font-size:12px}
-.quick-card p{font-size:10px;line-height:1.7;color:var(--muted);margin-top:7px}
-.empty{padding:35px 15px;text-align:center;color:var(--muted)}
-.empty-icon{width:54px;height:54px;margin:0 auto 13px;border-radius:17px;background:#eff4ff;color:var(--blue);display:grid;place-items:center}
-.empty-icon svg{width:24px}
-.empty h4{font-size:13px;color:var(--text);margin-bottom:7px}
-.empty p{font-size:10px;line-height:1.7;max-width:330px;margin:auto}
-.panel{padding:21px}
-.connect-tabs{
-display:grid;grid-template-columns:repeat(3,1fr);gap:7px;
-padding:7px;background:white;border:1px solid var(--border);
-border-radius:15px;box-shadow:var(--shadow);margin-bottom:20px
+
+.logo span {
+  background:linear-gradient(100deg,var(--blue),var(--purple));
+  -webkit-background-clip:text;
+  color:transparent;
 }
-.tab-btn{
-display:flex;align-items:center;justify-content:center;gap:8px;
-padding:13px 8px;border:0;border-radius:11px;background:transparent;
-color:#8792a6;font-size:11px;font-weight:700;transition:.2s
+
+.user-label {
+  font-size:13px;
+  color:var(--muted);
 }
-.tab-btn svg{width:16px;height:16px}
-.tab-btn.active{color:var(--blue);background:linear-gradient(110deg,#eaf2ff,#f1edff);box-shadow:0 3px 12px #2878ff10}
-.tab-content{display:none;animation:fade .3s}
-.tab-content.active{display:block}
-.connect-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
-.connect-card{padding:24px;position:relative;overflow:hidden}
-.connect-card:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:#2878ff09;right:-35px;top:-35px}
-.connect-icon{width:49px;height:49px;border-radius:15px;display:grid;place-items:center;margin-bottom:17px}
-.connect-icon svg{width:24px}
-.connect-card h3{font-size:15px;margin-bottom:8px}
-.connect-card p{font-size:10px;line-height:1.8;color:var(--muted);min-height:55px}
-.primary-btn,.secondary-btn,.danger-btn{border:0;padding:11px 15px;border-radius:11px;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
-.primary-btn{color:white;background:linear-gradient(100deg,var(--blue),var(--purple));box-shadow:0 7px 17px #2878ff30}
-.primary-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px #2878ff40}
-.secondary-btn{background:#edf3ff;color:var(--blue)}
-.danger-btn{background:#fff0f0;color:#e45e67}
-.primary-btn svg,.secondary-btn svg,.danger-btn svg{width:14px}
-.connect-card button{margin-top:17px;width:100%}
-.notice{background:#fff8e9;border:1px solid #ffedc8;color:#9c722b;padding:12px;border-radius:11px;font-size:9px;line-height:1.7;margin:13px 0}
-.steps{display:grid;gap:12px;margin-top:18px}
-.step{display:flex;gap:12px;align-items:flex-start}
-.step-num{width:25px;height:25px;flex-shrink:0;border-radius:9px;display:grid;place-items:center;background:#edf3ff;color:var(--blue);font-size:10px;font-weight:800}
-.step strong{font-size:10px}
-.step p{font-size:9px;color:var(--muted);line-height:1.6;margin-top:4px}
-.connection-list{display:grid;gap:12px}
-.connection-item{background:white;border:1px solid var(--border);border-radius:15px;padding:15px;display:flex;align-items:center;gap:13px;box-shadow:var(--shadow)}
-.connection-avatar{width:42px;height:42px;flex-shrink:0;border-radius:13px;display:grid;place-items:center;background:#edf3ff;color:var(--blue)}
-.connection-info{flex:1;min-width:0}
-.connection-info strong{font-size:11px;display:block}
-.connection-info small{font-size:9px;color:var(--muted);display:block;margin-top:5px;overflow-wrap:anywhere}
-.connection-actions{display:flex;gap:7px;flex-wrap:wrap}
-.connection-actions button{padding:8px 10px;font-size:9px}
-.status-tag{display:inline-block;padding:5px 8px;border-radius:7px;background:#fff5e5;color:#d08b25;font-size:8px;font-weight:800;margin-top:7px}
-.status-tag.connected{background:#e6f8f1;color:#159b72}
-.activity-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
-.activity-row:last-child{border:0}
-.activity-row svg{width:17px;color:var(--blue)}
-.activity-row strong{font-size:10px}
-.activity-row small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
-.overlay{display:none}
-@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.main{padding:22px}}
-@media(max-width:700px){
-.sidebar{transform:translateX(-105%);box-shadow:10px 0 40px #24375c15}
-.sidebar.open{transform:translateX(0)}
-.overlay.show{display:block;position:fixed;inset:0;background:#18243c55;z-index:15}
-.main{margin-left:0;width:100%;padding:18px 15px 35px}
-.menu-btn{display:grid;place-items:center}
-.page-title{font-size:18px}
-.page-subtitle{font-size:9px}
-.status-pill{padding:9px;font-size:9px}
-.hero{padding:23px 20px}
-.hero h2{font-size:19px}
-.quick-grid,.connect-grid{grid-template-columns:1fr}
-.stats{gap:10px}
-.stat-card{padding:14px}
-.stat-number{font-size:20px}
-.connection-item{align-items:flex-start;flex-wrap:wrap}
-.connection-actions{width:100%;padding-left:55px}
-.tab-btn{font-size:9px;gap:5px;padding:12px 4px}
-.tab-btn svg{width:14px}
+
+.layout {
+  display:flex;
+  min-height:calc(100vh - 70px);
 }
-@media(max-width:370px){.top-actions .icon-btn{display:none}}
+
+.sidebar {
+  width:235px;
+  background:white;
+  border-right:1px solid var(--line);
+  padding:22px 14px;
+  flex-shrink:0;
+}
+
+.nav-btn {
+  width:100%;
+  padding:14px;
+  border:0;
+  background:transparent;
+  color:#66738a;
+  text-align:left;
+  border-radius:12px;
+  font-size:14px;
+  font-weight:700;
+  margin-bottom:5px;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  color:var(--blue);
+  background:#edf4ff;
+}
+
+.main {
+  flex:1;
+  width:100%;
+  max-width:1250px;
+  margin:auto;
+  padding:30px;
+}
+
+.page {display:none}
+.page.active {display:block}
+
+.heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+
+h1 {font-size:27px;margin:0 0 7px}
+h2 {font-size:19px}
+p {color:var(--muted);line-height:1.6}
+
+.cards {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:17px;
+  margin-bottom:22px;
+}
+
+.card {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:22px;
+  box-shadow:0 8px 30px rgba(40,70,130,.045);
+}
+
+.card-title {
+  font-size:13px;
+  color:var(--muted);
+}
+
+.number {
+  font-size:31px;
+  font-weight:850;
+  margin-top:12px;
+}
+
+.btn {
+  border:0;
+  padding:12px 18px;
+  border-radius:11px;
+  color:white;
+  background:linear-gradient(110deg,var(--blue),var(--purple));
+  font-size:13px;
+  font-weight:750;
+}
+
+.btn:hover {opacity:.88}
+
+.btn-light {
+  background:#edf4ff;
+  color:var(--blue);
+}
+
+.item {
+  background:white;
+  border:1px solid var(--line);
+  padding:18px;
+  border-radius:15px;
+  margin-bottom:13px;
+}
+
+.item-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.status {
+  background:#e7f9f1;
+  color:#119568;
+  border-radius:30px;
+  padding:6px 11px;
+  font-size:11px;
+  font-weight:800;
+}
+
+.empty {
+  text-align:center;
+  padding:45px 20px;
+}
+
+.empty-icon {font-size:42px}
+
+.muted {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.notice {
+  background:#fff8e9;
+  border:1px solid #f3e3bc;
+  padding:14px;
+  border-radius:12px;
+  color:#77591d;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.login-box {
+  width:calc(100% - 30px);
+  max-width:480px;
+  margin:65px auto;
+  text-align:center;
+  padding:35px 25px;
+}
+
+.login-icon {
+  font-size:45px;
+  margin-bottom:12px;
+}
+
+#telegramLogin {
+  display:flex;
+  justify-content:center;
+  min-height:48px;
+  margin:25px 0;
+}
+
+.hidden {display:none!important}
+
+.tab-row {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+
+.tab {
+  border:1px solid var(--line);
+  background:white;
+  padding:11px 16px;
+  border-radius:10px;
+  color:var(--muted);
+  font-weight:700;
+}
+
+.tab.active {
+  color:var(--blue);
+  background:#edf4ff;
+  border-color:#dce9ff;
+}
+
+#toast {
+  position:fixed;
+  bottom:22px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#17243a;
+  color:white;
+  padding:13px 20px;
+  border-radius:12px;
+  display:none;
+  z-index:50;
+  max-width:90%;
+}
+
+@media(max-width:750px) {
+  .layout {display:block}
+  .sidebar {
+    width:100%;
+    padding:9px;
+    overflow-x:auto;
+    border-right:0;
+    border-bottom:1px solid var(--line);
+  }
+  .sidebar nav {
+    display:flex;
+    width:max-content;
+  }
+  .nav-btn {
+    width:auto;
+    margin:0 3px;
+    white-space:nowrap;
+  }
+  .main {padding:20px 14px}
+  .cards {grid-template-columns:1fr 1fr}
+  .header {padding:0 15px}
+}
+
+@media(max-width:430px) {
+  .cards {grid-template-columns:1fr}
+}
 </style>
 </head>
 
 <body>
-<div class="app">
-<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
 
-<aside class="sidebar" id="sidebar">
-  <div class="brand">
-    <div class="brand-logo"><i data-lucide="zap"></i></div>
-    <div><div class="brand-name">EARN HUB</div><div class="brand-sub">BY ENERGY</div></div>
+<header class="header">
+  <div class="logo">EARN <span>HUB</span>
+    <small style="font-size:10px;color:#8490a5">by Energy</small>
   </div>
-
-  <div class="nav-label">MAIN MENU</div>
-  <button class="nav-btn active" data-page="dashboard"><i data-lucide="layout-dashboard"></i> Dashboard</button>
-  <button class="nav-btn" data-page="connect"><i data-lucide="plug"></i> Connect Telegram</button>
-
-  <div class="nav-label" style="margin-top:17px">MANAGEMENT</div>
-  <button class="nav-btn" data-page="ads"><i data-lucide="megaphone"></i> Advertisements</button>
-  <button class="nav-btn" data-page="reports"><i data-lucide="chart-no-axes-combined"></i> Activity & Reports</button>
-  <button class="nav-btn" data-page="settings"><i data-lucide="settings"></i> Settings</button>
-
-  <div class="sidebar-bottom">
-    <div class="help-card">
-      <strong>Need some help?</strong>
-      <p>Connect your Telegram channels and groups to get started with EARN HUB.</p>
-      <button onclick="showPage('connect')">Connect Now →</button>
-    </div>
-    <div class="profile">
-      <div class="avatar">E</div>
-      <div><strong>EARN HUB USER</strong><small>Member Account</small></div>
-    </div>
-  </div>
-</aside>
-
-<main class="main">
-<header class="topbar">
-  <div class="top-left">
-    <button class="menu-btn" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
-    <div><div class="page-title" id="topTitle">Dashboard</div><div class="page-subtitle">Welcome to EARN HUB by Energy</div></div>
-  </div>
-  <div class="top-actions">
-    <div class="status-pill"><span class="dot"></span> Backend not connected</div>
-    <button class="icon-btn" onclick="showToast('Welcome to EARN HUB!')"><i data-lucide="bell"></i></button>
-  </div>
+  <div class="user-label" id="userLabel">Not Connected</div>
 </header>
 
-<!-- DASHBOARD -->
-<section class="page active" id="dashboard">
-  <div class="hero">
-    <div class="hero-content">
-      <h2>Grow Your Telegram Network.<br>Earn With EARN HUB.</h2>
-      <p>Connect your Telegram channels and groups, manage advertising campaigns and build your earning network in one place.</p>
-      <button onclick="showPage('connect')">Connect Telegram →</button>
-    </div>
+<!-- TELEGRAM LOGIN -->
+
+<div id="loginScreen" class="card login-box">
+
+  <div class="login-icon">✦</div>
+
+  <h1>Welcome to EARN HUB</h1>
+
+  <p>
+    Connect your Telegram account
+    and manage your channels.
+  </p>
+
+  <div id="telegramLogin"></div>
+
+  <div class="notice">
+    Telegram ရဲ့ တရားဝင် Login စနစ်ကိုသာ
+    အသုံးပြုပါမယ်။ Phone Number၊ Login Code
+    နဲ့ Password ကို Website မှာ မတောင်းပါဘူး။
   </div>
 
-  <div class="stats">
-    <div class="stat-card"><div class="stat-icon blue"><i data-lucide="users"></i></div><div class="stat-number">1,280</div><div class="stat-label">Total Users</div></div>
-    <div class="stat-card"><div class="stat-icon purple"><i data-lucide="radio-tower"></i></div><div class="stat-number" id="channelCount">0</div><div class="stat-label">Connected Channels</div></div>
-    <div class="stat-card"><div class="stat-icon teal"><i data-lucide="messages-square"></i></div><div class="stat-number" id="groupCount">0</div><div class="stat-label">Connected Groups</div></div>
-    <div class="stat-card"><div class="stat-icon orange"><i data-lucide="megaphone"></i></div><div class="stat-number">0</div><div class="stat-label">Active Campaigns</div></div>
-  </div>
-
-  <div class="section-head"><div><h3>Quick Actions</h3><p>Manage your Telegram network</p></div></div>
-  <div class="quick-grid">
-    <div class="quick-card" onclick="showPage('connect');switchTab('connectTab')"><div class="stat-icon blue"><i data-lucide="plus-circle"></i></div><h4>Connect Channel</h4><p>Connect your Telegram channel through our bot.</p></div>
-    <div class="quick-card" onclick="showPage('connect');switchTab('connectTab')"><div class="stat-icon purple"><i data-lucide="users"></i></div><h4>Connect Group</h4><p>Connect your Telegram group through our bot.</p></div>
-    <div class="quick-card" onclick="showPage('connect');switchTab('channelTab')"><div class="stat-icon teal"><i data-lucide="list-check"></i></div><h4>My Connections</h4><p>View your connected channels and groups.</p></div>
-  </div>
-
-  <div class="section-head"><div><h3>Recent Activity</h3><p>Your latest connection activity</p></div></div>
-  <div class="panel" id="recentActivity"></div>
-</section>
-
-<!-- CONNECT TELEGRAM -->
-<section class="page" id="connect">
-  <div class="section-head">
-    <div><h3>Telegram Connections</h3><p>Connect and manage your Telegram channels and groups.</p></div>
-  </div>
-
-  <div class="connect-tabs">
-    <button class="tab-btn active" data-tab="connectTab" onclick="switchTab('connectTab')"><i data-lucide="plug"></i> Connect Telegram</button>
-    <button class="tab-btn" data-tab="channelTab" onclick="switchTab('channelTab')"><i data-lucide="radio-tower"></i> My Channel</button>
-    <button class="tab-btn" data-tab="groupTab" onclick="switchTab('groupTab')"><i data-lucide="users"></i> My Group</button>
-  </div>
-
-  <div class="tab-content active" id="connectTab">
-    <div class="connect-grid">
-      <div class="connect-card">
-        <div class="connect-icon blue"><i data-lucide="radio-tower"></i></div>
-        <h3>Connect Channel</h3>
-        <p>Connect your Telegram channel to EARN HUB. Continue through our Telegram bot to complete the connection process.</p>
-        <button class="primary-btn" onclick="connectTelegram('channel')"><i data-lucide="send"></i> Connect Channel</button>
-      </div>
-      <div class="connect-card">
-        <div class="connect-icon purple"><i data-lucide="users"></i></div>
-        <h3>Connect Group</h3>
-        <p>Connect your Telegram group to EARN HUB. Open our Telegram bot and follow the connection instructions.</p>
-        <button class="primary-btn" onclick="connectTelegram('group')"><i data-lucide="send"></i> Connect Group</button>
-      </div>
-    </div>
-
-    <div class="section-head"><div><h3>How It Works</h3><p>Simple steps to connect your Telegram.</p></div></div>
-    <div class="panel">
-      <div class="steps">
-        <div class="step"><div class="step-num">01</div><div><strong>Choose Connection Type</strong><p>Select Connect Channel or Connect Group.</p></div></div>
-        <div class="step"><div class="step-num">02</div><div><strong>Open EARN HUB Bot</strong><p>You will be redirected to our Telegram bot.</p></div></div>
-        <div class="step"><div class="step-num">03</div><div><strong>Complete the Process in Telegram</strong><p>Follow the bot instructions and select your own channel or group.</p></div></div>
-        <div class="step"><div class="step-num">04</div><div><strong>View Your Connection</strong><p>After the bot and server confirm the connection, your channel or group will appear in its tab.</p></div></div>
-      </div>
-    </div>
-    <div class="notice">You do not need to enter a Channel Username, Chat ID or Channel Name on this website. Complete the process through the Telegram bot.</div>
-  </div>
-
-  <div class="tab-content" id="channelTab">
-    <div class="section-head"><div><h3>My Channels</h3><p>Your Telegram channels connected to EARN HUB.</p></div><button class="secondary-btn" onclick="loadConnections()"><i data-lucide="refresh-cw"></i> Refresh</button></div>
-    <div class="connection-list" id="channelList"></div>
-  </div>
-
-  <div class="tab-content" id="groupTab">
-    <div class="section-head"><div><h3>My Groups</h3><p>Your Telegram groups connected to EARN HUB.</p></div><button class="secondary-btn" onclick="loadConnections()"><i data-lucide="refresh-cw"></i> Refresh</button></div>
-    <div class="connection-list" id="groupList"></div>
-  </div>
-</section>
-
-<!-- ADS -->
-<section class="page" id="ads">
-  <div class="section-head"><div><h3>Advertisements</h3><p>Manage your advertising campaigns.</p></div></div>
-  <div class="panel"><div class="empty"><div class="empty-icon"><i data-lucide="megaphone"></i></div><h4>Campaign Management</h4><p>Advertising campaign tools will be available after the Telegram connection and campaign system are configured.</p></div></div>
-</section>
-
-<!-- REPORTS -->
-<section class="page" id="reports">
-  <div class="section-head"><div><h3>Activity & Reports</h3><p>Review your connection activity.</p></div></div>
-  <div class="panel" id="allActivity"></div>
-</section>
-
-<!-- SETTINGS -->
-<section class="page" id="settings">
-  <div class="section-head"><div><h3>Settings</h3><p>Platform information.</p></div></div>
-  <div class="panel">
-    <div class="section-head"><div><h3>EARN HUB by Energy</h3><p>Telegram advertising platform</p></div></div>
-    <div class="activity-row"><i data-lucide="bot"></i><div><strong>Telegram Bot</strong><small>@EnergysServicesBot</small></div></div>
-    <div class="activity-row"><i data-lucide="shield-check"></i><div><strong>Connection Verification</strong><small>Requires secure backend integration</small></div></div>
-    <div class="notice">Your Telegram bot token must remain on the backend server. Never place it in this website's HTML or JavaScript.</div>
-  </div>
-</section>
-</main>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- MAIN APP -->
+
+<div id="appScreen" class="layout hidden">
+
+  <aside class="sidebar">
+    <nav>
+
+      <button class="nav-btn active"
+        onclick="showPage('dashboard',this)">
+        ◈ Dashboard
+      </button>
+
+      <button class="nav-btn"
+        onclick="showPage('channels',this)">
+        ▣ My Channel
+      </button>
+
+      <button class="nav-btn"
+        onclick="showPage('groups',this)">
+        ▤ My Group
+      </button>
+
+      <button class="nav-btn"
+        onclick="showPage('ads',this)">
+        ✦ Advertisements
+      </button>
+
+      <button class="nav-btn"
+        onclick="showPage('settings',this)">
+        ⚙ Settings
+      </button>
+
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+
+    <section id="dashboard" class="page active">
+
+      <div class="heading">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Welcome to your EARN HUB dashboard.</p>
+        </div>
+
+        <button class="btn btn-light"
+          onclick="refreshData()">
+          ↻ Refresh
+        </button>
+      </div>
+
+      <div class="cards">
+
+        <div class="card">
+          <div class="card-title">Active Channels</div>
+          <div class="number" id="channelCount">0</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Connected Groups</div>
+          <div class="number" id="groupCount">0</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Daily Ad Limit</div>
+          <div class="number">3</div>
+        </div>
+
+      </div>
+
+      <div class="card">
+        <h2>Getting Started</h2>
+        <p>
+          Connect your Telegram Channel and
+          verify the EARN HUB Bot permissions.
+        </p>
+
+        <button class="btn"
+          onclick="showPage('channels')">
+          Connect Channel
+        </button>
+      </div>
+
+    </section>
+
+    <!-- MY CHANNEL -->
+
+    <section id="channels" class="page">
+
+      <div class="heading">
+        <div>
+          <h1>My Channel</h1>
+          <p>Manage your Telegram Channels.</p>
+        </div>
+
+        <button class="btn"
+          onclick="connectChat('channel')">
+          + Connect Channel
+        </button>
+      </div>
+
+      <div class="notice">
+        Channel ချိတ်ဆက်ရန် Bot ကို Channel မှာ
+        Admin ပေးထားဖို့လိုပါတယ်။
+      </div>
+
+      <div id="channelList" style="margin-top:20px"></div>
+
+    </section>
+
+    <!-- MY GROUP -->
+
+    <section id="groups" class="page">
+
+      <div class="heading">
+        <div>
+          <h1>My Group</h1>
+          <p>Manage your Telegram Groups.</p>
+        </div>
+
+        <button class="btn"
+          onclick="connectChat('group')">
+          + Connect Group
+        </button>
+      </div>
+
+      <div id="groupList"></div>
+
+    </section>
+
+    <!-- ADS -->
+
+    <section id="ads" class="page">
+
+      <h1>Advertisements</h1>
+
+      <p>
+        Advertising management for your active channels.
+      </p>
+
+      <div class="card" id="adStatus">
+        Loading...
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <h2>Daily Advertising</h2>
+
+        <div class="number">3 Posts / Day</div>
+
+        <p>
+          Active Channel တစ်ခုစီအတွက်
+          တစ်ရက် ကြော်ငြာ ၃ ပုဒ်တင်နိုင်မယ့်
+          စနစ်ဖြစ်ပါတယ်။
+        </p>
+
+        <div class="notice">
+          Auto advertising ကို Campaign,
+          Advertiser Payment နဲ့ Approval စနစ်
+          မပြီးမချင်း မဖွင့်ထားသေးပါ။
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SETTINGS -->
+
+    <section id="settings" class="page">
+
+      <h1>Settings</h1>
+
+      <div class="card">
+
+        <h2>Telegram Account</h2>
+
+        <p id="profile">Loading...</p>
+
+        <button class="btn btn-light"
+          onclick="logout()">
+          Logout
+        </button>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<div id="toast"></div>
 
 <script>
-const BOT_USERNAME="EnergysServicesBot";
 
-/*
-  BACKEND URL:
-  Add your secure backend URL here after it is built.
-  Example: https://your-worker.example.workers.dev
+const API = "";
+let token = localStorage.getItem("earn_hub_token");
+let currentUser = null;
 
-  Expected endpoints:
-  GET /api/telegram/connections
-  POST /api/telegram/verify
-*/
-const API_BASE="";
+function toast(message) {
+  const box = document.getElementById("toast");
+  box.textContent = message;
+  box.style.display = "block";
 
-let toastTimer;
-
-function showToast(message){
-  const el=document.getElementById("toast");
-  el.textContent=message;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.classList.remove("show"),3000);
+  setTimeout(() => {
+    box.style.display = "none";
+  }, 3500);
 }
 
-function showPage(page){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.getElementById(page).classList.add("active");
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  const titles={dashboard:"Dashboard",connect:"Connect Telegram",ads:"Advertisements",reports:"Activity & Reports",settings:"Settings"};
-  document.getElementById("topTitle").textContent=titles[page]||"EARN HUB";
-  if(window.innerWidth<=700){
-    document.getElementById("sidebar").classList.remove("open");
-    document.getElementById("overlay").classList.remove("show");
+async function api(url, options = {}) {
+
+  const response = await fetch(API + url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token,
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed");
   }
-  renderAll();
+
+  return data;
 }
 
-document.querySelectorAll(".nav-btn").forEach(btn=>{
-  btn.addEventListener("click",()=>showPage(btn.dataset.page));
-});
+/* TELEGRAM LOGIN */
 
-function toggleSidebar(){
-  document.getElementById("sidebar").classList.toggle("open");
-  document.getElementById("overlay").classList.toggle("show");
-}
+function onTelegramAuth(user) {
 
-function switchTab(tabId){
-  document.querySelectorAll(".tab-content").forEach(el=>el.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach(el=>el.classList.remove("active"));
-  const content=document.getElementById(tabId);
-  if(content)content.classList.add("active");
-  const button=document.querySelector('[data-tab="'+tabId+'"]');
-  if(button)button.classList.add("active");
-  if(tabId==="channelTab"||tabId==="groupTab")loadConnections();
-  refreshIcons();
-}
+  fetch("/api/auth/telegram", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(user)
+  })
+  .then(response => response.json())
+  .then(data => {
 
-/*
-  Opens the Telegram bot with a start parameter.
-  The bot must be programmed to handle these payloads:
-  connect_channel
-  connect_group
-*/
-function connectTelegram(type){
-  const payload=type==="channel"?"connect_channel":"connect_group";
-  const url="https://t.me/"+BOT_USERNAME+"?start="+payload;
-  window.location.href=url;
-}
+    if (!data.token) {
+      throw new Error(data.error || "Login failed");
+    }
 
-function getActivities(){
-  try{return JSON.parse(localStorage.getItem("eh_activities")||"[]")}
-  catch(e){return []}
-}
-function addActivity(message){
-  const items=getActivities();
-  items.unshift({message,time:new Date().toLocaleString()});
-  localStorage.setItem("eh_activities",JSON.stringify(items.slice(0,30)));
-  renderActivities();
-}
-function escapeHTML(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    token = data.token;
+
+    localStorage.setItem(
+      "earn_hub_token",
+      token
+    );
+
+    currentUser = data.user;
+
+    showApp();
+
+  })
+  .catch(error => toast(error.message));
+
 }
 
-/*
-  This function loads actual user connections from your backend.
-  It does NOT invent connections or claim that a connection is verified.
-*/
-async function loadConnections(){
-  if(!API_BASE){
-    renderConnectionLists([]);
+window.onTelegramAuth = onTelegramAuth;
+
+async function setupLogin() {
+
+  try {
+
+    const config = await fetch("/api/config")
+      .then(response => response.json());
+
+    const container =
+      document.getElementById("telegramLogin");
+
+    container.innerHTML = "";
+
+    const script = document.createElement("script");
+
+    script.async = true;
+
+    script.src =
+      "https://telegram.org/js/telegram-widget.js?22";
+
+    script.setAttribute(
+      "data-telegram-login",
+      config.botUsername
+    );
+
+    script.setAttribute("data-size", "large");
+
+    script.setAttribute("data-userpic", "false");
+
+    script.setAttribute(
+      "data-onauth",
+      "onTelegramAuth(user)"
+    );
+
+    container.appendChild(script);
+
+  } catch(error) {
+    toast("Login Widget မဖွင့်နိုင်ပါ။");
+  }
+
+}
+
+/* PAGE NAVIGATION */
+
+function showPage(page, button) {
+
+  document.querySelectorAll(".page")
+    .forEach(item => item.classList.remove("active"));
+
+  document.getElementById(page)
+    .classList.add("active");
+
+  document.querySelectorAll(".nav-btn")
+    .forEach(item => item.classList.remove("active"));
+
+  if (button) {
+    button.classList.add("active");
+  } else {
+    document.querySelectorAll(".nav-btn")
+      .forEach(item => {
+        if (item.getAttribute("onclick").includes(page)) {
+          item.classList.add("active");
+        }
+      });
+  }
+
+}
+
+/* SHOW APP */
+
+function showApp() {
+
+  document.getElementById("loginScreen")
+    .classList.add("hidden");
+
+  document.getElementById("appScreen")
+    .classList.remove("hidden");
+
+  refreshData();
+
+}
+
+/* CONNECT CHANNEL / GROUP */
+
+async function connectChat(type) {
+
+  try {
+
+    const data = await api(
+      "/api/connections/code",
+      {
+        method: "POST",
+        body: JSON.stringify({ type })
+      }
+    );
+
+    const config = await fetch("/api/config")
+      .then(response => response.json());
+
+    const botUsername = config.botUsername;
+
+    const command = "/connect " + data.code;
+
+    const instructions =
+      "EARN HUB CONNECTION CODE\n\n" +
+      "Code: " + data.code + "\n\n" +
+      "1. @" + botUsername +
+      " ကို သင့် " +
+      (type === "channel" ? "Channel" : "Group") +
+      " ထဲ Admin ထည့်ပါ။\n\n" +
+      "2. အဲဒီ " +
+      (type === "channel" ? "Channel" : "Group") +
+      " ထဲမှာ ဒီ Command ပို့ပါ။\n\n" +
+      command +
+      "\n\nCode သက်တမ်း 10 မိနစ်ပါ။";
+
+    alert(instructions);
+
+    toast("Connection Code ထုတ်ပြီးပါပြီ။");
+
+  } catch(error) {
+
+    toast(error.message);
+
+  }
+
+}
+
+/* RENDER LIST */
+
+function renderList(elementId, items, type) {
+
+  const container =
+    document.getElementById(elementId);
+
+  container.innerHTML = "";
+
+  if (!items || items.length === 0) {
+
+    container.innerHTML = `
+      <div class="card empty">
+        <div class="empty-icon">▣</div>
+        <h2>No Connected ${type}</h2>
+        <p>Connect လုပ်ထားတဲ့ ${type} မရှိသေးပါ။</p>
+      </div>
+    `;
+
     return;
   }
-  try{
-    const response=await fetch(API_BASE+"/api/telegram/connections",{credentials:"include"});
-    if(!response.ok)throw new Error("Could not load connections");
-    const data=await response.json();
-    renderConnectionLists(Array.isArray(data.connections)?data.connections:[]);
-  }catch(error){
-    showToast("Could not load connections. Please try again.");
-    renderConnectionLists([]);
-  }
+
+  items.forEach(item => {
+
+    const box = document.createElement("div");
+    box.className = "item";
+
+    const top = document.createElement("div");
+    top.className = "item-top";
+
+    const title = document.createElement("b");
+    title.textContent = item.title;
+
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = item.status.toUpperCase();
+
+    const detail = document.createElement("p");
+    detail.className = "muted";
+    detail.textContent =
+      (item.username ? "@" + item.username + " · " : "") +
+      item.chatId;
+
+    top.appendChild(title);
+    top.appendChild(status);
+
+    box.appendChild(top);
+    box.appendChild(detail);
+
+    container.appendChild(box);
+
+  });
+
 }
 
-function renderConnectionLists(items){
-  const channels=items.filter(x=>x.type==="channel");
-  const groups=items.filter(x=>x.type==="group");
-  document.getElementById("channelCount").textContent=channels.length;
-  document.getElementById("groupCount").textContent=groups.length;
-  document.getElementById("channelList").innerHTML=renderItems(channels,"channel");
-  document.getElementById("groupList").innerHTML=renderItems(groups,"group");
-  refreshIcons();
+/* REFRESH DATA */
+
+async function refreshData() {
+
+  try {
+
+    const data = await api("/api/connections");
+
+    renderList(
+      "channelList",
+      data.channels,
+      "Channel"
+    );
+
+    renderList(
+      "groupList",
+      data.groups,
+      "Group"
+    );
+
+    document.getElementById("channelCount")
+      .textContent =
+      data.channels.filter(
+        item => item.status === "active"
+      ).length;
+
+    document.getElementById("groupCount")
+      .textContent = data.groups.length;
+
+    const me = await api("/api/me");
+
+    currentUser = me.user;
+
+    document.getElementById("userLabel")
+      .textContent =
+      currentUser.first_name || "Telegram User";
+
+    document.getElementById("profile")
+      .textContent =
+      "Telegram ID: " + currentUser.id +
+      (currentUser.username
+        ? " · @" + currentUser.username
+        : "");
+
+    const ads = await api("/api/ads/status");
+
+    document.getElementById("adStatus")
+      .textContent =
+      ads.note +
+      " Active Channels: " +
+      ads.activeChannels +
+      " · Daily Limit: " +
+      ads.dailyPostLimit;
+
+  } catch(error) {
+
+    toast(error.message);
+
+    if (
+      error.message.toLowerCase().includes("login")
+    ) {
+      logout();
+    }
+
+  }
+
 }
 
-function renderItems(items,type){
-  if(!items.length){
-    return `<div class="panel"><div class="empty">
-      <div class="empty-icon"><i data-lucide="${type==="channel"?"radio-tower":"users"}"></i></div>
-      <h4>No ${type==="channel"?"channels":"groups"} connected yet</h4>
-      <p>Connect your Telegram ${type} through the EARN HUB bot. Your verified connections will appear here.</p>
-    </div></div>`;
-  }
-  return items.map(item=>{
-    const verified=item.verified===true;
-    return `<div class="connection-item">
-      <div class="connection-avatar"><i data-lucide="${type==="channel"?"radio-tower":"users"}"></i></div>
-      <div class="connection-info">
-        <strong>${escapeHTML(item.title||item.name||"Telegram "+type)}</strong>
-        <small>${escapeHTML(item.username||"No public username")} · ${escapeHTML(item.member_count??"")} ${item.member_count!==undefined?"members":""}</small>
-        <span class="status-tag ${verified?"connected":""}">${verified?"VERIFIED":"PENDING"}</span>
-      </div>
-      <div class="connection-actions">
-        <button class="secondary-btn" onclick="verifyConnection('${escapeHTML(item.id)}')">Recheck</button>
-      </div>
-    </div>`;
-  }).join("");
+/* LOGOUT */
+
+function logout() {
+
+  localStorage.removeItem("earn_hub_token");
+
+  token = null;
+
+  location.reload();
+
 }
 
-async function verifyConnection(id){
-  if(!API_BASE){
-    showToast("Backend is not configured yet.");
-    return;
-  }
-  try{
-    const response=await fetch(API_BASE+"/api/telegram/verify",{
-      method:"POST",
-      credentials:"include",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({connection_id:id})
-    });
-    const result=await response.json();
-    if(!response.ok)throw new Error(result.message||"Verification failed");
-    showToast(result.verified?"Connection verified!":"Connection not verified yet.");
-    loadConnections();
-  }catch(error){
-    showToast(error.message||"Verification failed.");
-  }
+/* START */
+
+if (token) {
+
+  showApp();
+
+} else {
+
+  setupLogin();
+
 }
 
-function renderActivities(){
-  const items=getActivities();
-  const html=items.length?items.map(x=>`
-    <div class="activity-row"><i data-lucide="activity"></i>
-    <div><strong>${escapeHTML(x.message)}</strong><small>${escapeHTML(x.time)}</small></div></div>
-  `).join(""):`<div class="empty"><div class="empty-icon"><i data-lucide="activity"></i></div><h4>No activity yet</h4><p>Your activity will appear here.</p></div>`;
-  document.getElementById("recentActivity").innerHTML=html;
-  document.getElementById("allActivity").innerHTML=html;
-}
-function renderAll(){
-  renderActivities();
-  if(API_BASE)loadConnections();
-  else renderConnectionLists([]);
-  refreshIcons();
-}
-function refreshIcons(){
-  if(window.lucide)lucide.createIcons();
-}
-renderAll();
 </script>
+
 </body>
 </html>

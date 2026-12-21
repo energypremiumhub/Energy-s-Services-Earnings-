@@ -1,14 +1,11 @@
 
 {
-  "name": "earn-hub",
-  "version": "2.0.0",
-  "description": "EARN HUB Telegram Channel Connection Platform",
+  "name": "earn-hub-backend",
+  "version": "1.0.0",
+  "description": "EARN HUB Telegram Channel Connection Backend",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=20"
   },
   "dependencies": {
     "express": "^4.21.2",

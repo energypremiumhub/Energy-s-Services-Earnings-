@@ -1,7 +1,8 @@
 
 {
-  "name": "earn-hub-backend",
-  "version": "2.0.0",
+  "name": "earn-hub",
+  "version": "1.0.0",
+  "description": "EARN HUB Telegram Monetization Platform",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

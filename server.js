@@ -12,80 +12,45 @@ const PORT = process.env.PORT || 3000;
 const TOKEN = process.env.BOT_TOKEN;
 
 if (!TOKEN) {
-  console.error("BOT_TOKEN မရှိပါ။ Render Environment Variables မှာ ထည့်ပါ။");
+  console.error("BOT_TOKEN is missing!");
   process.exit(1);
 }
 
-const bot = new TelegramBot(TOKEN, { polling: true });
+// Telegram Bot
+const bot = new TelegramBot(TOKEN, { polling: false });
 
 const DATA_FILE = path.join(__dirname, "data.json");
 
-function loadData() {
+function loadDB() {
   try {
     if (fs.existsSync(DATA_FILE)) {
-      return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+      const data = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+      return {
+        codes: data.codes || {},
+        connections: data.connections || {}
+      };
     }
-  } catch (err) {
-    console.error("Database read error:", err.message);
+  } catch (error) {
+    console.error("Database error:", error.message);
   }
 
-  return { pending: {}, codes: {}, connections: [] };
+  return { codes: {}, connections: {} };
 }
 
-let db = loadData();
+let db = loadDB();
 
-function saveData() {
-  const tempFile = DATA_FILE + ".tmp";
-  fs.writeFileSync(tempFile, JSON.stringify(db, null, 2));
-  fs.renameSync(tempFile, DATA_FILE);
+function saveDB() {
+  const temp = DATA_FILE + ".tmp";
+  fs.writeFileSync(temp, JSON.stringify(db, null, 2));
+  fs.renameSync(temp, DATA_FILE);
 }
 
-const pending = new Map();
-
-function makeCode() {
+function generateCode() {
   return "EH-" + crypto.randomBytes(16).toString("hex").toUpperCase();
 }
 
-function isUsername(value) {
-  return /^@[A-Za-z][A-Za-z0-9_]{4,31}$/.test(value);
-}
-
-async function getChannel(username) {
-  const chat = await bot.getChat(username);
-
-  if (chat.type !== "channel" || !chat.username) {
-    throw new Error("Public Telegram Channel မဟုတ်ပါ။");
-  }
-
-  return chat;
-}
-
-async function getMemberCount(chatId) {
-  return await bot.getChatMemberCount(chatId);
-}
-
-async function isAdmin(chatId, userId) {
-  const member = await bot.getChatMember(chatId, userId);
-  return ["creator", "administrator"].includes(member.status);
-}
-
-async function checkBotPermission(chatId) {
-  const me = await bot.getMe();
-  const member = await bot.getChatMember(chatId, me.id);
-
-  if (!["administrator", "creator"].includes(member.status)) {
-    return { ok: false, reason: "Bot ကို Channel Admin အဖြစ် ထည့်ပေးပါ။" };
-  }
-
-  if (member.status === "administrator" &&
-      member.can_post_messages !== true) {
-    return {
-      ok: false,
-      reason: "Bot Admin Permission ထဲက Post Messages ကို ဖွင့်ပေးပါ။"
-    };
-  }
-
-  return { ok: true };
+function isAdmin(member) {
+  return ["administrator", "creator"].includes(member.status);
 }
 
 // Website
@@ -96,28 +61,20 @@ app.get("/", (req, res) => {
 app.get("/api/health", (req, res) => {
   res.json({
     status: "online",
-    service: "EARN HUB Backend",
+    service: "EARN HUB",
     bot: "running"
   });
 });
 
-// Website က One-time Code ကို ဒီ API နဲ့ ချိတ်မယ်
+// Claim connection code from website
 app.post("/api/connections/claim", (req, res) => {
   const code = String(req.body.code || "").trim().toUpperCase();
-
-  if (!code) {
-    return res.status(400).json({
-      success: false,
-      message: "Connection Code ထည့်ပါ။"
-    });
-  }
-
   const record = db.codes[code];
 
   if (!record) {
     return res.status(404).json({
       success: false,
-      message: "Code မှားနေပါတယ်။"
+      message: "Connection Code မှားနေပါတယ်။"
     });
   }
 
@@ -130,7 +87,7 @@ app.post("/api/connections/claim", (req, res) => {
 
   if (Date.now() > record.expiresAt) {
     delete db.codes[code];
-    saveData();
+    saveDB();
 
     return res.status(410).json({
       success: false,
@@ -138,14 +95,9 @@ app.post("/api/connections/claim", (req, res) => {
     });
   }
 
-  const alreadyConnected = db.connections.some(
-    item => item.chatId === record.chatId
-  );
+  const channelKey = String(record.chatId);
 
-  if (alreadyConnected) {
-    record.used = true;
-    saveData();
-
+  if (db.connections[channelKey]) {
     return res.status(409).json({
       success: false,
       message: "ဒီ Channel ကို ချိတ်ဆက်ထားပြီးပါပြီ။"
@@ -154,181 +106,175 @@ app.post("/api/connections/claim", (req, res) => {
 
   record.used = true;
 
-  const connection = {
-    id: crypto.randomUUID(),
+  const channel = {
     chatId: record.chatId,
     title: record.title,
     username: record.username,
     memberCount: record.memberCount,
     ownerTelegramId: record.ownerTelegramId,
-    connectedAt: new Date().toISOString(),
-    status: "connected"
+    status: "connected",
+    connectedAt: new Date().toISOString()
   };
 
-  db.connections.push(connection);
-  saveData();
+  db.connections[channelKey] = channel;
+  saveDB();
 
-  return res.json({
+  res.json({
     success: true,
     message: "Channel ချိတ်ဆက်မှု အောင်မြင်ပါတယ်။",
     channel: {
-      title: connection.title,
-      username: connection.username,
-      memberCount: connection.memberCount,
-      status: connection.status
+      title: channel.title,
+      username: channel.username,
+      memberCount: channel.memberCount,
+      status: channel.status
     }
   });
 });
 
-// Bot welcome
-bot.onText(/^\/start(?:\s+connect_channel)?$/, async (msg) => {
-  if (msg.chat.type !== "private") return;
-
-  pending.delete(msg.from.id);
-
-  await bot.sendMessage(
-    msg.chat.id,
-    "👋 Welcome to EARN HUB!\n\n" +
-    "Channel ချိတ်ဆက်ရန် သင့် Public Channel Username ကို ပို့ပါ။\n\n" +
-    "ဥပမာ - @MyChannel\n\n" +
-    "လိုအပ်ချက် - အနည်းဆုံး Member 500 ရှိရပါမယ်။"
-  );
-});
-
-// Bot DM messages
+// When user starts the bot
 bot.on("message", async (msg) => {
   if (msg.chat.type !== "private" || !msg.text) return;
 
-  const userId = msg.from.id;
-  const text = msg.text.trim();
-
-  if (text.startsWith("/start")) return;
-
-  if (text === "/cancel") {
-    pending.delete(userId);
-    return bot.sendMessage(msg.chat.id, "လုပ်ဆောင်မှုကို ပယ်ဖျက်လိုက်ပါပြီ။");
+  if (msg.text.startsWith("/start")) {
+    return bot.sendMessage(
+      msg.chat.id,
+      "👋 Welcome to EARN HUB!\n\n" +
+      "📢 Channel ချိတ်ဆက်ရန်\n\n" +
+      "1. ဒီ Bot ကို သင့် Channel ထဲ Admin ထည့်ပါ။\n" +
+      "2. Bot က Channel ကို အလိုအလျောက် စစ်ဆေးပါမယ်။\n" +
+      "3. အောင်မြင်ရင် Connection Code ပို့ပေးပါမယ်။\n\n" +
+      "လိုအပ်ချက်များ:\n" +
+      "✅ Public Channel\n" +
+      "✅ Minimum 500 Members\n" +
+      "✅ Post Messages Permission"
+    );
   }
-
-  if (text === "/done") {
-    const item = pending.get(userId);
-
-    if (!item) {
-      return bot.sendMessage(
-        msg.chat.id,
-        "အရင်ဆုံး Channel Username ပို့ပေးပါ။ /start ကိုနှိပ်ပါ။"
-      );
-    }
-
-    try {
-      const chat = await bot.getChat(item.chatId);
-      const count = await getMemberCount(chat.id);
-
-      if (count < 500) {
-        return bot.sendMessage(
-          msg.chat.id,
-          `❌ Member ${count} ပဲရှိပါတယ်။ အနည်းဆုံး 500 လိုအပ်ပါတယ်။`
-        );
-      }
-
-      const ownerIsAdmin = await isAdmin(chat.id, userId);
-
-      if (!ownerIsAdmin) {
-        return bot.sendMessage(
-          msg.chat.id,
-          "❌ သင်က ဒီ Channel ရဲ့ Admin မဟုတ်ပါဘူး။ Channel Admin ဖြစ်တဲ့ Account နဲ့ ပြန်လုပ်ပါ။"
-        );
-      }
-
-      const permission = await checkBotPermission(chat.id);
-
-      if (!permission.ok) {
-        return bot.sendMessage(msg.chat.id, "❌ " + permission.reason);
-      }
-
-      const code = makeCode();
-
-      db.codes[code] = {
-        chatId: chat.id,
-        title: chat.title,
-        username: chat.username,
-        memberCount: count,
-        ownerTelegramId: userId,
-        used: false,
-        expiresAt: Date.now() + 15 * 60 * 1000
-      };
-
-      saveData();
-      pending.delete(userId);
-
-      return bot.sendMessage(
-        msg.chat.id,
-        "✅ Channel စစ်ဆေးမှု အောင်မြင်ပါပြီ။\n\n" +
-        `📢 Channel: ${chat.title}\n` +
-        `👥 Members: ${count}\n\n` +
-        "🔐 သင့် Connection Code:\n\n" +
-        code + "\n\n" +
-        "ဒီ Code ကို Website ရဲ့ Connect Channel နေရာမှာ ထည့်ပါ။\n" +
-        "⏳ Code သက်တမ်း 15 မိနစ် ဖြစ်ပါတယ်။"
-      );
-    } catch (err) {
-      console.error("Channel verification error:", err.message);
-      return bot.sendMessage(
-        msg.chat.id,
-        "❌ Channel ကို စစ်ဆေးလို့မရပါ။ Bot ကို Admin ထည့်ထားကြောင်းနဲ့ Permission ကို ပြန်စစ်ပါ။"
-      );
-    }
-  }
-
-  // Receive channel username
-  if (isUsername(text)) {
-    try {
-      const chat = await getChannel(text);
-      const count = await getMemberCount(chat.id);
-
-      if (count < 500) {
-        return bot.sendMessage(
-          msg.chat.id,
-          `❌ ${chat.title} မှာ Member ${count} ပဲရှိပါတယ်။ အနည်းဆုံး 500 လိုအပ်ပါတယ်။`
-        );
-      }
-
-      pending.set(userId, {
-        chatId: chat.id,
-        title: chat.title,
-        username: chat.username
-      });
-
-      return bot.sendMessage(
-        msg.chat.id,
-        "✅ Channel ကို တွေ့ပါပြီ။\n\n" +
-        `📢 ${chat.title}\n` +
-        `🔗 @${chat.username}\n` +
-        `👥 Members: ${count}\n\n` +
-        "အခု EARN HUB Bot ကို Channel ထဲမှာ Administrator အဖြစ် ထည့်ပါ။\n\n" +
-        "လိုအပ်တဲ့ Permission:\n" +
-        "✅ Post Messages\n\n" +
-        "Bot ကို Admin ထည့်ပြီးသွားရင် ဒီ Bot DM ထဲမှာ /done ပို့ပါ။\n\n" +
-        "ပယ်ဖျက်ရန် /cancel"
-      );
-    } catch (err) {
-      console.error("Channel lookup error:", err.message);
-      return bot.sendMessage(
-        msg.chat.id,
-        "❌ Public Channel ကို ရှာမတွေ့ပါ။ Username ကို ပြန်စစ်ပါ။\nဥပမာ - @MyChannel"
-      );
-    }
-  }
-
-  return bot.sendMessage(
-    msg.chat.id,
-    "Public Channel Username ပို့ပေးပါ။ ဥပမာ - @MyChannel"
-  );
 });
 
-bot.on("polling_error", (err) => {
-  console.error("Telegram polling error:", err.message);
+// Automatic channel admin detection
+bot.on("my_chat_member", async (update) => {
+  try {
+    const chat = update.chat;
+    const actor = update.from;
+    const oldMember = update.old_chat_member;
+    const newMember = update.new_chat_member;
+
+    // Only public channels
+    if (chat.type !== "channel" || !chat.username) return;
+
+    // Detect bot becoming an administrator
+    if (newMember.status !== "administrator") return;
+
+    if (oldMember.status === "administrator") return;
+
+    console.log("Bot added as admin:", chat.title);
+
+    // Check person who added the bot
+    const actorMember = await bot.getChatMember(chat.id, actor.id);
+
+    if (!isAdmin(actorMember)) {
+      await bot.sendMessage(
+        actor.id,
+        "❌ သင့် Account ကို Channel Admin အဖြစ် အတည်မပြုနိုင်ပါ။"
+      ).catch(() => {});
+      return;
+    }
+
+    // Check channel member count
+    const memberCount = await bot.getChatMemberCount(chat.id);
+
+    if (memberCount < 500) {
+      await bot.sendMessage(
+        actor.id,
+        `❌ ${chat.title}\n\nMember ${memberCount} ပဲရှိပါတယ်။ အနည်းဆုံး 500 လိုအပ်ပါတယ်။`
+      ).catch(() => {});
+      return;
+    }
+
+    // Check bot permissions
+    const me = await bot.getMe();
+    const botMember = await bot.getChatMember(chat.id, me.id);
+
+    if (!isAdmin(botMember)) return;
+
+    if (
+      botMember.status === "administrator" &&
+      botMember.can_post_messages !== true
+    ) {
+      await bot.sendMessage(
+        actor.id,
+        "❌ Bot မှာ Post Messages Permission မရှိပါ။\n\nChannel Admin Settings ထဲမှာ Post Messages ကို ဖွင့်ပေးပါ။"
+      ).catch(() => {});
+      return;
+    }
+
+    // Check if channel already connected
+    if (db.connections[String(chat.id)]) {
+      await bot.sendMessage(
+        actor.id,
+        "ℹ️ ဒီ Channel ကို EARN HUB မှာ ချိတ်ဆက်ထားပြီးပါပြီ။"
+      ).catch(() => {});
+      return;
+    }
+
+    // Generate one-time connection code
+    const code = generateCode();
+
+    db.codes[code] = {
+      chatId: chat.id,
+      title: chat.title,
+      username: chat.username,
+      memberCount,
+      ownerTelegramId: actor.id,
+      used: false,
+      expiresAt: Date.now() + 15 * 60 * 1000
+    };
+
+    saveDB();
+
+    // Send code to person who added bot
+    await bot.sendMessage(
+      actor.id,
+      "🎉 EARN HUB Channel Verification Successful!\n\n" +
+      `📢 Channel: ${chat.title}\n` +
+      `🔗 @${chat.username}\n` +
+      `👥 Members: ${memberCount}\n\n` +
+      "🔐 Your Connection Code:\n\n" +
+      `<code>${code}</code>\n\n` +
+      "Website ထဲက Connection Code နေရာမှာ ထည့်ပြီး Connect နှိပ်ပါ။\n\n" +
+      "⏳ Code သက်တမ်း: 15 မိနစ်",
+      { parse_mode: "HTML" }
+    );
+
+    console.log("Connection code generated for:", chat.username);
+
+  } catch (error) {
+    console.error("Channel verification error:", error.message);
+  }
 });
 
-app.listen(PORT, () => {
-  console.log(`EARN HUB Backend running on port ${PORT}`);
+bot.on("polling_error", (error) => {
+  console.error("Telegram polling error:", error.message);
 });
+
+// Start polling and server
+async function start() {
+  try {
+    await bot.deleteWebHook();
+    await bot.startPolling({
+      params: {
+        allowed_updates: ["message", "my_chat_member"]
+      }
+    });
+
+    console.log("EARN HUB Telegram Bot started!");
+  } catch (error) {
+    console.error("Bot startup error:", error.message);
+  }
+
+  app.listen(PORT, () => {
+    console.log("EARN HUB Backend running on port " + PORT);
+  });
+}
+
+start();

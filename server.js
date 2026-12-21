@@ -1,109 +1,94 @@
 
 const express = require("express");
 const TelegramBot = require("node-telegram-bot-api");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const crypto = require("crypto");
 
 const app = express();
-app.use(express.json());
-app.use(express.static(__dirname));
 
 const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.BOT_TOKEN;
-const BOT_USERNAME = process.env.BOT_USERNAME || "EnergysServicesBot";
+const BOT_USERNAME = (process.env.BOT_USERNAME || "EnergysServicesBot").replace("@", "");
 const SESSION_SECRET = process.env.SESSION_SECRET;
 
-if (!BOT_TOKEN) {
-  console.error("BOT_TOKEN is missing!");
+if (!BOT_TOKEN || !SESSION_SECRET) {
+  console.error("BOT_TOKEN or SESSION_SECRET is missing!");
   process.exit(1);
 }
 
-if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
-  console.error("SESSION_SECRET must be at least 32 characters.");
-  process.exit(1);
-}
+const bot = new TelegramBot(BOT_TOKEN, { polling: true });
 
-const DB_FILE = path.join(__dirname, "data.json");
+app.use(express.json());
+app.use(express.static(__dirname));
 
-function loadDB() {
+const DATA_FILE = path.join(__dirname, "data.json");
+
+let db = {
+  users: {},
+  pending: {},
+  connections: []
+};
+
+if (fs.existsSync(DATA_FILE)) {
   try {
-    return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
-  } catch {
-    return {
-      users: {},
-      channels: [],
-      groups: [],
-      pending: {}
-    };
+    db = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+  } catch (error) {
+    console.error("Database loading error:", error);
   }
 }
 
-let db = loadDB();
-
 function saveDB() {
-  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+  fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2));
 }
 
-function safeEqual(a, b) {
-  const x = Buffer.from(String(a));
-  const y = Buffer.from(String(b));
-
-  return x.length === y.length &&
-    crypto.timingSafeEqual(x, y);
-}
-
-function sign(payload) {
+function sign(value) {
   return crypto
     .createHmac("sha256", SESSION_SECRET)
-    .update(payload)
+    .update(value)
     .digest("hex");
 }
 
 function createSession(user) {
-  const payload = Buffer.from(JSON.stringify({
-    id: String(user.id),
-    first_name: user.first_name || "",
-    username: user.username || "",
-    exp: Date.now() + 7 * 86400000
-  })).toString("base64url");
-
+  const payload = Buffer.from(JSON.stringify(user)).toString("base64url");
   return payload + "." + sign(payload);
 }
 
-function getUser(req) {
-  const header = req.headers.authorization || "";
-  const token = header.startsWith("Bearer ")
-    ? header.slice(7)
-    : "";
+function getSession(req) {
+  const token = req.headers.authorization?.replace("Bearer ", "");
 
   if (!token) return null;
 
   const parts = token.split(".");
   if (parts.length !== 2) return null;
 
-  if (!safeEqual(sign(parts[0]), parts[1])) {
+  const [payload, signature] = parts;
+
+  const expected = sign(payload);
+
+  const a = Buffer.from(signature);
+  const b = Buffer.from(expected);
+
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
     return null;
   }
 
   try {
-    const user = JSON.parse(
-      Buffer.from(parts[0], "base64url").toString()
+    return JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8")
     );
-
-    if (user.exp < Date.now()) return null;
-    return user;
   } catch {
     return null;
   }
 }
 
 function auth(req, res, next) {
-  const user = getUser(req);
+  const user = getSession(req);
 
   if (!user) {
     return res.status(401).json({
-      error: "Please login with Telegram."
+      success: false,
+      message: "Please login with Telegram."
     });
   }
 
@@ -112,226 +97,80 @@ function auth(req, res, next) {
 }
 
 function verifyTelegramLogin(data) {
-  if (!data || !data.hash || !data.id || !data.auth_date) {
+  const receivedHash = data.hash;
+
+  if (!receivedHash || !data.id || !data.auth_date) {
     return false;
   }
 
-  const age = Date.now() / 1000 - Number(data.auth_date);
+  const authDate = Number(data.auth_date);
 
-  if (age < -60 || age > 86400) return false;
+  if (
+    !Number.isFinite(authDate) ||
+    Math.abs(Date.now() / 1000 - authDate) > 86400
+  ) {
+    return false;
+  }
 
-  const checkString = Object.keys(data)
-    .filter(key => key !== "hash")
+  const checkData = Object.keys(data)
+    .filter(key => key !== "hash" && data[key] !== undefined)
     .sort()
     .map(key => `${key}=${data[key]}`)
     .join("\n");
 
-  const secret = crypto
+  const secretKey = crypto
     .createHash("sha256")
     .update(BOT_TOKEN)
     .digest();
 
-  const expected = crypto
-    .createHmac("sha256", secret)
-    .update(checkString)
+  const calculatedHash = crypto
+    .createHmac("sha256", secretKey)
+    .update(checkData)
     .digest("hex");
 
-  return safeEqual(expected, data.hash);
+  const a = Buffer.from(receivedHash, "hex");
+  const b = Buffer.from(calculatedHash, "hex");
+
+  return a.length === b.length &&
+    crypto.timingSafeEqual(a, b);
 }
 
-const bot = new TelegramBot(BOT_TOKEN, {
-  polling: {
-    autoStart: true,
-    params: {
-      timeout: 10,
-      allowed_updates: [
-        "message",
-        "channel_post",
-        "my_chat_member"
-      ]
-    }
-  }
+// Website
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
-bot.on("polling_error", error => {
-  console.error("Telegram polling error:", error.message);
-});
-
-function generateCode() {
-  return crypto.randomBytes(4).toString("hex").toUpperCase();
-}
-
-function isAdmin(member) {
-  return member &&
-    ["creator", "administrator"].includes(member.status);
-}
-
-async function verifyConnection(chat, code) {
-  const pending = db.pending[code];
-
-  if (!pending) {
-    return "❌ Code မမှန်ပါ။ Website မှ Code အသစ်ယူပါ။";
-  }
-
-  if (pending.expiresAt < Date.now()) {
-    delete db.pending[code];
-    saveDB();
-
-    return "❌ Code သက်တမ်းကုန်သွားပါပြီ။";
-  }
-
-  const expectedType = pending.type;
-
-  if (
-    expectedType === "channel" &&
-    chat.type !== "channel"
-  ) {
-    return "❌ ဒီ Code က Channel အတွက်ပါ။";
-  }
-
-  if (
-    expectedType === "group" &&
-    !["group", "supergroup"].includes(chat.type)
-  ) {
-    return "❌ ဒီ Code က Group အတွက်ပါ။";
-  }
-
-  try {
-    const owner = await bot.getChatMember(
-      chat.id,
-      pending.userId
-    );
-
-    if (!isAdmin(owner)) {
-      return "❌ သင့် Account က ဒီ Channel/Group ရဲ့ Admin မဟုတ်ပါ။";
-    }
-
-    const me = await bot.getMe();
-
-    const botMember = await bot.getChatMember(
-      chat.id,
-      me.id
-    );
-
-    if (!isAdmin(botMember)) {
-      return "❌ EARN HUB Bot ကို Admin ပေးပါ။";
-    }
-
-    const list = expectedType === "channel"
-      ? db.channels
-      : db.groups;
-
-    const exists = list.some(item =>
-      String(item.chatId) === String(chat.id) &&
-      String(item.ownerId) === String(pending.userId)
-    );
-
-    if (!exists) {
-      list.push({
-        id: crypto.randomUUID(),
-        ownerId: String(pending.userId),
-        chatId: String(chat.id),
-        title: chat.title || "Telegram Chat",
-        username: chat.username || "",
-        type: chat.type,
-        status: "active",
-        verifiedAt: new Date().toISOString()
-      });
-    }
-
-    delete db.pending[code];
-    saveDB();
-
-    return "✅ " + (chat.title || "Channel") +
-      " ကို EARN HUB နဲ့ ချိတ်ဆက်ပြီးပါပြီ။";
-
-  } catch (error) {
-    console.error("Verify error:", error.message);
-
-    return "❌ Verify မအောင်မြင်ပါ။ Bot Admin Permission ကို ပြန်စစ်ပါ။";
-  }
-}
-
-async function handleConnect(chat, text) {
-  const match = text.match(
-    /^\/connect(?:@\w+)?\s+([A-F0-9]{8})$/i
-  );
-
-  if (!match) return;
-
-  const code = match[1].toUpperCase();
-
-  const result = await verifyConnection(chat, code);
-
-  try {
-    await bot.sendMessage(chat.id, result);
-  } catch (error) {
-    console.error("Reply error:", error.message);
-  }
-}
-
-bot.onText(/^\/start(?:@\w+)?(?:\s+(.+))?$/, async (msg, match) => {
-  const payload = (match[1] || "").trim();
-
-  if (payload === "connect_channel") {
-    return bot.sendMessage(
-      msg.chat.id,
-      "Channel ချိတ်ရန် Website ထဲဝင်ပြီး Connect Channel ကိုနှိပ်ပါ။"
-    );
-  }
-
-  if (payload === "connect_group") {
-    return bot.sendMessage(
-      msg.chat.id,
-      "Group ချိတ်ရန် Website ထဲဝင်ပြီး Connect Group ကိုနှိပ်ပါ။"
-    );
-  }
-
-  bot.sendMessage(
-    msg.chat.id,
-    "👋 Welcome to EARN HUB!\n\n" +
-    "Channel ချိတ်ရန်:\n/start connect_channel\n\n" +
-    "Group ချိတ်ရန်:\n/start connect_group"
-  );
-});
-
-bot.on("channel_post", msg => {
-  handleConnect(msg, msg.text || "");
-});
-
-bot.on("message", msg => {
-  if (
-    msg.chat &&
-    ["group", "supergroup"].includes(msg.chat.type) &&
-    msg.text
-  ) {
-    handleConnect(msg.chat, msg.text);
-  }
-});
-
+// Health check
 app.get("/api/health", (req, res) => {
   res.json({
-    status: "online",
-    service: "EARN HUB Backend"
+    success: true,
+    status: "EARN HUB Backend is running",
+    bot: BOT_USERNAME
   });
 });
 
+// Website configuration
 app.get("/api/config", (req, res) => {
-  res.json({ botUsername: BOT_USERNAME });
+  res.json({
+    botUsername: BOT_USERNAME
+  });
 });
 
+// Telegram Login
 app.post("/api/auth/telegram", (req, res) => {
   const data = req.body;
 
   if (!verifyTelegramLogin(data)) {
     return res.status(401).json({
-      error: "Telegram Login verification failed."
+      success: false,
+      message: "Telegram authentication failed."
     });
   }
 
   const user = {
     id: String(data.id),
     first_name: data.first_name || "",
+    last_name: data.last_name || "",
     username: data.username || "",
     photo_url: data.photo_url || ""
   };
@@ -339,74 +178,225 @@ app.post("/api/auth/telegram", (req, res) => {
   db.users[user.id] = user;
   saveDB();
 
+  const session = createSession(user);
+
   res.json({
-    token: createSession(user),
-    user
+    success: true,
+    user,
+    session
   });
 });
 
+// Current user
+app.get("/api/me", auth, (req, res) => {
+  res.json({
+    success: true,
+    user: req.user
+  });
+});
+
+// Generate channel/group connection code
 app.post("/api/connections/code", auth, (req, res) => {
   const type = req.body.type;
 
   if (!["channel", "group"].includes(type)) {
     return res.status(400).json({
-      error: "Invalid connection type."
+      success: false,
+      message: "Invalid connection type."
     });
   }
 
-  const code = generateCode();
+  const code = crypto.randomBytes(4)
+    .toString("hex")
+    .toUpperCase();
 
   db.pending[code] = {
-    userId: String(req.user.id),
+    ownerId: String(req.user.id),
     type,
-    expiresAt: Date.now() + 10 * 60 * 1000
+    createdAt: Date.now()
   };
 
   saveDB();
 
   res.json({
+    success: true,
     code,
-    expiresInSeconds: 600
+    command: `/connect ${code}`,
+    botUsername: BOT_USERNAME
   });
 });
 
+// Connected channels and groups
 app.get("/api/connections", auth, (req, res) => {
-  const id = String(req.user.id);
+  const connections = db.connections.filter(
+    item => item.ownerId === String(req.user.id)
+  );
 
   res.json({
-    channels: db.channels.filter(
-      item => item.ownerId === id
-    ),
-    groups: db.groups.filter(
-      item => item.ownerId === id
-    )
+    success: true,
+    connections
   });
 });
 
-app.get("/api/me", auth, (req, res) => {
-  res.json({ user: req.user });
+// Verify and save Telegram chat
+async function connectChat(chat, code, senderId = null) {
+  const pending = db.pending[code];
+
+  if (!pending) {
+    return {
+      success: false,
+      message: "Invalid or expired connection code."
+    };
+  }
+
+  if (Date.now() - pending.createdAt > 15 * 60 * 1000) {
+    delete db.pending[code];
+    saveDB();
+
+    return {
+      success: false,
+      message: "Connection code expired."
+    };
+  }
+
+  if (senderId && String(senderId) !== pending.ownerId) {
+    return {
+      success: false,
+      message: "Only the account that generated this code can connect."
+    };
+  }
+
+  const actualType = chat.type === "channel" ? "channel" : "group";
+
+  if (pending.type !== actualType) {
+    return {
+      success: false,
+      message: "Wrong chat type for this connection code."
+    };
+  }
+
+  try {
+    const owner = await bot.getChatMember(chat.id, pending.ownerId);
+    const botMember = await bot.getChatMember(chat.id, bot.botInfo.id);
+
+    if (!["creator", "administrator"].includes(owner.status)) {
+      return {
+        success: false,
+        message: "You must be a channel/group administrator."
+      };
+    }
+
+    if (!["administrator", "creator"].includes(botMember.status)) {
+      return {
+        success: false,
+        message: "Please add EARN HUB Bot as an administrator first."
+      };
+    }
+
+    const connection = {
+      id: String(chat.id),
+      ownerId: pending.ownerId,
+      title: chat.title || "Telegram Chat",
+      type: actualType,
+      username: chat.username || "",
+      connectedAt: new Date().toISOString(),
+      status: "Active"
+    };
+
+    const existingIndex = db.connections.findIndex(
+      item => item.id === connection.id
+    );
+
+    if (existingIndex >= 0) {
+      db.connections[existingIndex] = connection;
+    } else {
+      db.connections.push(connection);
+    }
+
+    delete db.pending[code];
+    saveDB();
+
+    return {
+      success: true,
+      message: "EARN HUB connection successful!"
+    };
+
+  } catch (error) {
+    console.error("Chat verification error:", error.message);
+
+    return {
+      success: false,
+      message: "Could not verify chat. Check bot admin permissions."
+    };
+  }
+}
+
+// Group connection command
+bot.on("message", async message => {
+  if (!message.text || !message.chat) return;
+
+  const match = message.text.trim().match(/^\/connect(?:@\w+)?\s+([A-F0-9]{8})$/i);
+
+  if (!match) return;
+
+  const code = match[1].toUpperCase();
+
+  const result = await connectChat(
+    message.chat,
+    code,
+    message.from?.id
+  );
+
+  bot.sendMessage(message.chat.id, result.message);
 });
 
+// Channel connection command
+bot.on("channel_post", async message => {
+  if (!message.text || !message.chat) return;
+
+  const match = message.text.trim().match(/^\/connect(?:@\w+)?\s+([A-F0-9]{8})$/i);
+
+  if (!match) return;
+
+  const code = match[1].toUpperCase();
+
+  const result = await connectChat(message.chat, code);
+
+  bot.sendMessage(message.chat.id, result.message);
+});
+
+// Ads status - not activated yet
 app.get("/api/ads/status", auth, (req, res) => {
-  const id = String(req.user.id);
-
-  const active = db.channels.filter(
-    item => item.ownerId === id &&
-      item.status === "active"
-  ).length;
-
   res.json({
-    dailyPostLimit: 3,
-    activeChannels: active,
-    publishingEnabled: false,
-    note: "ကြော်ငြာ Campaign စနစ် မသတ်မှတ်ရသေးပါ။"
+    success: true,
+    enabled: false,
+    message: "Advertising campaigns are not activated yet."
   });
 });
 
-app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+// Error handler
+app.use((err, req, res, next) => {
+  console.error(err);
+
+  res.status(500).json({
+    success: false,
+    message: "Internal server error."
+  });
 });
+
+bot.on("polling_error", error => {
+  console.error("Telegram polling error:", error.message);
+});
+
+bot.getMe()
+  .then(info => {
+    bot.botInfo = info;
+    console.log("Telegram Bot connected:", info.username);
+  })
+  .catch(error => {
+    console.error("Bot connection failed:", error.message);
+  });
 
 app.listen(PORT, () => {
-  console.log("EARN HUB running on port " + PORT);
+  console.log(`EARN HUB Backend running on port ${PORT}`);
 });

@@ -1,8 +1,7 @@
 
 {
   "name": "earn-hub-backend",
-  "version": "1.0.0",
-  "description": "EARN HUB Telegram Channel Connection Backend",
+  "version": "2.0.0",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

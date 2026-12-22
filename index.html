@@ -357,6 +357,23 @@ button:active{transform:scale(.96)}
 .wallet-row:last-child{border:0}
 .muted-note{font-size:10px;line-height:1.9;color:var(--muted);margin-top:12px}
 
+/* CONNECTION CODE INPUT */
+.code-input-row{
+ display:flex;gap:9px;align-items:center;
+}
+.code-input-row input{
+ min-width:0;flex:1;height:42px;
+ border:1px solid var(--line);border-radius:11px;
+ background:var(--soft);color:var(--ink);
+ padding:0 13px;font-family:inherit;font-size:11px;
+ outline:none;transition:.2s;
+}
+.code-input-row input:focus{
+ border-color:var(--blue);
+ box-shadow:0 0 0 3px #2878ff15;
+}
+.code-input-row input::placeholder{color:var(--muted)}
+
 /* SETTINGS THEME */
 .setting-option{
  display:flex;align-items:center;justify-content:space-between;
@@ -373,7 +390,6 @@ button:active{transform:scale(.96)}
 }
 .theme-choice.active{border-color:#2878ff;background:#eaf1ff;color:#2878ff}
 [data-theme="dark"] .theme-choice.active{background:#263653;color:#a9c7ff}
-.theme-choice svg{width:15px;height:15px}
 
 /* WALLET PAGE */
 .overlay{display:none}
@@ -406,6 +422,8 @@ button:active{transform:scale(.96)}
  .wallet-preview h2{font-size:25px}
  .campaign-grid{grid-template-columns:repeat(2,1fr)}
  .theme-switch{flex-direction:column}
+ .code-input-row{align-items:stretch}
+ .code-input-row .primary{padding:10px}
 }
 </style>
 </head>
@@ -705,7 +723,7 @@ button:active{transform:scale(.96)}
  <div class="card" style="margin-bottom:19px">
   <div class="heading"><h2>Connection Code အတည်ပြုရန်</h2></div>
   <div class="code-input-row">
-   <input id="connectionCode" placeholder="Connection Code ထည့်ပါ" autocomplete="off">
+   <input id="connectionCode" placeholder="Connection Code ထည့်ပါ" autocomplete="off" maxlength="20">
    <button class="primary" id="verifyBtn" onclick="verifyConnection()">အတည်ပြုမယ်</button>
   </div>
   <p id="verifyMessage" style="font-size:10px;margin-top:10px;color:var(--muted)"></p>
@@ -756,13 +774,14 @@ button:active{transform:scale(.96)}
     <div class="detail-stat"><small>တစ်ပုဒ် အများဆုံး</small><strong>1,000 Ks</strong></div>
    </div>
    <div class="wallet-balance">
-    <small>ခန့်မှန်း တစ်ရက်ဝင်ငွေ</small>
-    <h2 id="detailDailyEarning">မတွက်ချက်ရသေး</h2>
-    <p style="font-size:9px;color:#e5edff;margin-top:8px">ကြော်ငြာ 3 ပုဒ် × View 500 × 2 Ks = 3,000 Ks</p>
+    <small>အတည်ပြုထားသော တစ်ရက်ဝင်ငွေ</small>
+    <h2 id="detailDailyEarning">Backend စစ်ဆေးရန်လိုအပ်</h2>
+    <p style="font-size:9px;color:#e5edff;margin-top:8px">အများဆုံး 3 Ads × 500 Views × 2 Ks = 3,000 Ks</p>
    </div>
    <p class="muted-note">
     မှတ်ချက် - အမှန်တကယ် View နှင့် ဝင်ငွေကို ပြသရန်
     View စစ်ဆေးရေး Backend နှင့် Database လိုအပ်ပါသည်။
+    Backend မှ အတည်ပြုထားသော View များကိုသာ ဝင်ငွေအဖြစ် တွက်ချက်မည်။
    </p>
   </div>
  </div>
@@ -877,8 +896,10 @@ function setTheme(theme){
  if(meta)meta.content=theme==="dark"?"#101522":"#f5f7fc";
 
  if(tg){
-  tg.setHeaderColor(theme==="dark"?"#101522":"#f5f7fc");
-  tg.setBackgroundColor(theme==="dark"?"#101522":"#f5f7fc");
+  try{
+   tg.setHeaderColor(theme==="dark"?"#101522":"#f5f7fc");
+   tg.setBackgroundColor(theme==="dark"?"#101522":"#f5f7fc");
+  }catch(e){}
  }
 
  if(window.lucide)lucide.createIcons();
@@ -1039,19 +1060,25 @@ function openChannelDetail(id){
  document.getElementById("channelListView").style.display="none";
  document.getElementById("channelDetailView").style.display="block";
 
- document.getElementById("detailChannelTitle").textContent=channel.title||"Telegram Channel";
- document.getElementById("detailChannelUsername").textContent=channel.username||"";
+ document.getElementById("detailChannelTitle").textContent=
+  channel.title||"Telegram Channel";
+
+ document.getElementById("detailChannelUsername").textContent=
+  channel.username||"";
 
  document.getElementById("detailMembers").textContent=
-  Number(channel.members||0)>0?Number(channel.members).toLocaleString():"မရရှိသေး";
+  Number(channel.members||0)>0
+  ?Number(channel.members).toLocaleString()
+  :"မရရှိသေး";
 
- const views=Number(channel.min_post_views||0);
- document.getElementById("detailViews").textContent=
-  views>0?views.toLocaleString():"မရရှိသေး";
+ /*
+  min_post_views is not a verified ad-view total.
+  Do not use it to calculate publisher earnings.
+ */
+ document.getElementById("detailViews").textContent="Backend စစ်ဆေးရန်လိုအပ်";
 
- const daily=views>0?Math.min(views,500)*2*3:0;
  document.getElementById("detailDailyEarning").textContent=
-  views>0?daily.toLocaleString()+" Ks":"မတွက်ချက်ရသေး";
+  "Backend စစ်ဆေးရန်လိုအပ်";
 
  if(window.lucide)lucide.createIcons();
 }
@@ -1066,7 +1093,7 @@ function render(){
  const channels=connections.filter(x=>x.type==="channel");
  const groups=connections.filter(x=>x.type==="group");
 
- // Platform-wide statistics: backend connection is required.
+ // Platform-wide statistics need backend data.
  animateCount(document.getElementById("userCount"),0);
  animateCount(document.getElementById("adCount"),0);
  animateCount(document.getElementById("channelCount"),0);
@@ -1095,9 +1122,14 @@ function render(){
   ?`<div class="list">${connections.slice(0,5).map(itemHTML).join("")}</div>`
   :empty("orbit","ချိတ်ဆက်ထားသော အကောင့်မရှိသေးပါ","စတင်ရန် Telegram ချိတ်ဆက်ပါ။");
 
- document.getElementById("dashboardBalance").textContent=walletBalance.toLocaleString()+" Ks";
- document.getElementById("walletBalance").textContent=walletBalance.toLocaleString()+" Ks";
- document.getElementById("totalEarned").textContent=walletBalance.toLocaleString()+" Ks";
+ document.getElementById("dashboardBalance").textContent=
+  walletBalance.toLocaleString()+" Ks";
+
+ document.getElementById("walletBalance").textContent=
+  walletBalance.toLocaleString()+" Ks";
+
+ document.getElementById("totalEarned").textContent=
+  walletBalance.toLocaleString()+" Ks";
 
  if(window.lucide)lucide.createIcons();
 }
@@ -1126,7 +1158,9 @@ async function verifyConnection(){
 
   const data=await response.json();
 
-  if(!response.ok)throw new Error(data.error||"အတည်ပြု၍ မရပါ။");
+  if(!response.ok){
+   throw new Error(data.error||"အတည်ပြု၍ မရပါ။");
+  }
 
   const chat=data.channel;
   if(!chat)throw new Error("Bot မှ အချက်အလက် မရရှိပါ။");
@@ -1139,12 +1173,21 @@ async function verifyConnection(){
    members:chat.members_count||0
   };
 
-  const index=connections.findIndex(x=>String(x.id)===String(item.id));
+  const index=connections.findIndex(x=>
+   String(x.id)===String(item.id)
+  );
 
-  if(index>=0)connections[index]={...connections[index],...item};
-  else connections.push(item);
+  if(index>=0){
+   connections[index]={...connections[index],...item};
+  }else{
+   connections.push(item);
+  }
 
-  localStorage.setItem("earnHubConnections",JSON.stringify(connections));
+  localStorage.setItem(
+   "earnHubConnections",
+   JSON.stringify(connections)
+  );
+
   render();
 
   document.getElementById("connectionCode").value="";
